@@ -241,6 +241,155 @@
       border-radius: 999px;
       transition: width 0.45s cubic-bezier(0.2, 0, 0, 1);
     }
+
+    /* ==================== PROGRESSI: SISTEMA GRAFICO UNIFICATO ==================== */
+
+    /* Barra schede con icona sopra l'etichetta */
+    .m3-tabbar {
+      display: grid;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 24px;
+      background-color: var(--m3-surface-high);
+    }
+    .m3-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 7px 2px 6px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--m3-on-surface-variant);
+      transition: background-color 0.22s cubic-bezier(0.2, 0, 0, 1), color 0.22s ease, transform 0.12s ease;
+    }
+    .m3-tab .material-symbols-rounded {
+      font-size: 19px;
+    }
+    .m3-tab:active {
+      transform: scale(0.95);
+    }
+    .m3-tab[aria-selected="true"] {
+      background-color: var(--m3-primary);
+      color: var(--m3-on-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+    }
+    .m3-tab[aria-selected="true"] .material-symbols-rounded {
+      font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+    }
+
+    /* Riquadro statistica: stessa forma in Peso, Misure, Calorie e Passi */
+    .m3-stat {
+      padding: 10px;
+      border-radius: 20px;
+      background-color: color-mix(in srgb, var(--m3-bg) 85%, transparent);
+      border: 1px solid color-mix(in srgb, var(--m3-outline) 12%, transparent);
+      min-width: 0;
+    }
+    .m3-stat-k {
+      display: block;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--m3-on-surface-variant);
+      line-height: 1.2;
+    }
+    .m3-stat-v {
+      font-variant-numeric: tabular-nums;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .m3-stat-s {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--m3-on-surface-variant);
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+
+    /* Intestazione di sezione con pastiglia icona */
+    .m3-sec-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .m3-sec-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Pastiglia valore (delta, badge di stato) */
+    .m3-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.3;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Anello passi */
+    .m3-ring-track {
+      stroke: var(--m3-surface-highest);
+    }
+    .m3-ring-fill {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Mini istogramma settimanale (passi, movimento) */
+    .m3-week-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+    .m3-week-bar .track {
+      width: 100%;
+      max-width: 26px;
+      height: 54px;
+      border-radius: 8px;
+      background-color: var(--m3-surface-highest);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .m3-week-bar .fill {
+      width: 100%;
+      border-radius: 8px;
+      transition: height 0.5s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .m3-progress-fill,
+      .m3-ring-fill,
+      .m3-week-bar .fill,
+      .progress-ring-circle,
+      .m3-tab {
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex justify-center bg-stone-950/5">
@@ -394,105 +543,102 @@
           </button>
         </div>
 
-        <!-- Versione Espansa: Grafico Circolare + KPI + Peso + Macro -->
-        <div id="diary-hero-expanded" class="space-y-3.5">
-          <div class="flex items-center justify-between -mt-1 -mb-1.5">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">Riepilogo Calorie & Macro</span>
+        <!-- Versione Espansa: anello a segmenti per pasto + calorie + macro + peso -->
+        <div id="diary-hero-expanded" class="space-y-3">
+          <div class="flex items-center justify-between -mt-1">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">Riepilogo di oggi</span>
             <button type="button" onclick="toggleDiaryHeroCollapse()" title="Riduci a sole calorie assunte e target" aria-expanded="true" class="px-2 py-0.5 rounded-full bg-m3-surfaceHigh/80 hover:bg-m3-surfaceHigh text-[10px] font-extrabold text-m3-onSurfaceVariant flex items-center gap-0.5 active:scale-95 transition">
               <span>Riduci</span>
               <span class="material-symbols-rounded text-sm">expand_less</span>
             </button>
           </div>
-        <div class="flex items-center justify-between gap-3">
-          <!-- Left: Material Design 3 Expressive Circular Calorie Gauge -->
-          <div class="relative w-[116px] h-[116px] shrink-0 flex items-center justify-center">
-            <svg class="w-full h-full" viewBox="0 0 128 128">
-              <circle cx="64" cy="64" r="43" fill="var(--m3-surface-low)" />
-              <circle cx="64" cy="64" r="52" fill="none" stroke="var(--m3-surface-highest)" stroke-width="12" />
-              <circle id="ring-cal-progress" cx="64" cy="64" r="52" fill="none" stroke="var(--m3-primary)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" class="progress-ring-circle" />
-            </svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
-              <span id="ring-cal-label" class="text-[9px] uppercase font-extrabold tracking-wider text-m3-onSurfaceVariant leading-none">Rimanenti</span>
-              <span id="ring-cal-value" class="m3-tabular text-[22px] font-extrabold tracking-tight leading-none mt-1">0</span>
-              <span id="ring-cal-pct" class="m3-tabular text-[9.5px] font-extrabold text-m3-primary bg-m3-primaryContainer/70 px-1.5 py-0.5 rounded-full mt-1 leading-none">0%</span>
-            </div>
-          </div>
 
-          <!-- Right: Calorie KPIs & Quick Weight Pill -->
-          <div class="flex-1 grid grid-cols-2 gap-2">
-            <div class="p-2.5 rounded-2xl bg-m3-surfaceLow">
-              <div class="flex items-center gap-1 text-[10px] font-bold text-m3-onSurfaceVariant">
-                <span class="material-symbols-rounded text-sm text-emerald-600">local_fire_department</span>
-                <span>Assunte</span>
+          <!-- Quanto resta, con il riferimento al target -->
+          <div class="flex items-end justify-between gap-3">
+            <div class="min-w-0">
+              <span id="diary-kcal-label" class="m3-stat-k">Rimanenti</span>
+              <div class="flex items-baseline gap-1 mt-0.5">
+                <p id="diary-kcal-value" class="text-[38px] font-extrabold leading-none tracking-tight text-m3-primary">0</p>
+                <span class="text-sm font-extrabold text-m3-primary/65">kcal</span>
               </div>
-              <p class="text-base font-extrabold mt-0.5"><span id="kpi-eaten-kcal">0</span> <span class="text-[10px] font-semibold text-m3-onSurfaceVariant">kcal</span></p>
             </div>
+            <button type="button" onclick="switchView('targets')" class="shrink-0 text-right active:scale-95 transition">
+              <span id="diary-kcal-pct" class="m3-chip bg-m3-primaryContainer text-m3-onPrimaryContainer">0%</span>
+              <p class="text-[10.5px] font-bold text-m3-onSurfaceVariant mt-1 whitespace-nowrap">
+                <span id="kpi-eaten-kcal">0</span> su <span id="kpi-target-kcal">0</span> kcal
+                <span class="material-symbols-rounded text-[12px] align-[-1px]">edit</span>
+              </p>
+            </button>
+          </div>
 
-            <div onclick="switchView('targets')" class="cursor-pointer p-2.5 rounded-2xl bg-m3-surfaceLow active:scale-95 transition">
-              <div class="flex items-center justify-between text-[10px] font-bold text-m3-onSurfaceVariant">
-                <span class="flex items-center gap-1">
-                  <span class="material-symbols-rounded text-sm text-sky-600">flag</span>
-                  <span>Target</span>
-                </span>
-                <span class="material-symbols-rounded text-xs">edit</span>
+          <!-- Barra a segmenti: un tratto per pasto, il grigio è quello che resta -->
+          <div>
+            <div class="h-3.5 rounded-full bg-m3-bg border border-m3-outline/10 overflow-hidden">
+              <div id="diary-meal-bar" class="flex h-full w-full"></div>
+            </div>
+            <div id="diary-meal-legend" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+
+          <p id="diary-hero-msg" class="text-[11px] font-bold text-m3-onSurfaceVariant leading-snug"></p>
+
+          <!-- Macro: conta quanto manca, non la percentuale -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="m3-stat">
+              <div class="flex items-center justify-between gap-1">
+                <span class="m3-stat-k text-amber-700 flex items-center gap-1"><span class="material-symbols-rounded icon-filled text-[13px]" aria-hidden="true">bakery_dining</span>Carbo</span>
+                <span id="bar-carbs-pct" class="text-[9px] font-extrabold text-m3-onSurfaceVariant m3-tabular">0%</span>
               </div>
-              <p class="text-base font-extrabold mt-0.5"><span id="kpi-target-kcal">0</span> <span class="text-[10px] font-semibold text-m3-onSurfaceVariant">kcal</span></p>
-            </div>
-
-            <div onclick="openWeightModal(selectedDate)" class="cursor-pointer col-span-2 p-2.5 rounded-2xl bg-m3-secondaryContainer/65 text-m3-onSecondaryContainer flex items-center justify-between active:scale-[0.99] transition">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-rounded text-lg text-m3-primary">monitor_weight</span>
-                <div>
-                  <p class="text-[10px] font-bold uppercase tracking-wider opacity-75">Peso del Giorno</p>
-                  <p id="diary-weight-pill" class="text-xs font-extrabold">Tocca per registrare il peso</p>
-                </div>
+              <p class="m3-stat-v text-[15px]"><span id="val-carbs-g">0</span><span class="text-[11px] font-bold text-m3-onSurfaceVariant">/<span id="target-carbs-g">0</span>g</span></p>
+              <div class="m3-progress-track h-2 mt-1.5 bg-m3-bg">
+                <div id="bar-carbs-fill" class="m3-progress-fill bg-amber-500" style="width:0%"></div>
               </div>
-              <span class="material-symbols-rounded text-base">chevron_right</span>
+              <span id="rest-carbs-g" class="m3-stat-s">--</span>
             </div>
-          </div>
-        </div>
 
-        <!-- 3 Macro Progress Bars (Material Design 3 Linear Progress Indicators) -->
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <div class="p-2.5 rounded-2xl bg-m3-surfaceLow">
-            <div class="flex items-center justify-between text-[10px] font-extrabold mb-1">
-              <span class="text-amber-700">Carbo</span>
-              <span id="bar-carbs-pct" class="m3-tabular text-m3-onSurfaceVariant">0%</span>
+            <div class="m3-stat">
+              <div class="flex items-center justify-between gap-1">
+                <span class="m3-stat-k text-emerald-700 flex items-center gap-1"><span class="material-symbols-rounded icon-filled text-[13px]" aria-hidden="true">egg_alt</span>Proteine</span>
+                <span id="bar-prot-pct" class="text-[9px] font-extrabold text-m3-onSurfaceVariant m3-tabular">0%</span>
+              </div>
+              <p class="m3-stat-v text-[15px]"><span id="val-prot-g">0</span><span class="text-[11px] font-bold text-m3-onSurfaceVariant">/<span id="target-prot-g">0</span>g</span></p>
+              <div class="m3-progress-track h-2 mt-1.5 bg-m3-bg">
+                <div id="bar-prot-fill" class="m3-progress-fill bg-emerald-500" style="width:0%"></div>
+              </div>
+              <span id="rest-prot-g" class="m3-stat-s">--</span>
             </div>
-            <p class="m3-tabular text-xs font-extrabold mb-2">
-              <span id="val-carbs-g">0</span>g <span class="text-[10px] font-semibold text-m3-onSurfaceVariant">/ <span id="target-carbs-g">0</span>g</span>
-            </p>
-            <div class="m3-progress-track">
-              <div id="bar-carbs-fill" class="m3-progress-fill bg-amber-500" style="width:0%"></div>
+
+            <div class="m3-stat">
+              <div class="flex items-center justify-between gap-1">
+                <span class="m3-stat-k text-rose-700 flex items-center gap-1"><span class="material-symbols-rounded icon-filled text-[13px]" aria-hidden="true">water_drop</span>Grassi</span>
+                <span id="bar-fat-pct" class="text-[9px] font-extrabold text-m3-onSurfaceVariant m3-tabular">0%</span>
+              </div>
+              <p class="m3-stat-v text-[15px]"><span id="val-fat-g">0</span><span class="text-[11px] font-bold text-m3-onSurfaceVariant">/<span id="target-fat-g">0</span>g</span></p>
+              <div class="m3-progress-track h-2 mt-1.5 bg-m3-bg">
+                <div id="bar-fat-fill" class="m3-progress-fill bg-rose-500" style="width:0%"></div>
+              </div>
+              <span id="rest-fat-g" class="m3-stat-s">--</span>
+            </div>
+
+            <div class="m3-stat">
+              <div class="flex items-center justify-between gap-1">
+                <span class="m3-stat-k text-lime-700 flex items-center gap-1"><span class="material-symbols-rounded icon-filled text-[13px]" aria-hidden="true">eco</span>Fibre</span>
+                <span id="bar-fib-pct" class="text-[9px] font-extrabold text-m3-onSurfaceVariant m3-tabular">0%</span>
+              </div>
+              <p class="m3-stat-v text-[15px]"><span id="val-fib-g">0</span><span class="text-[11px] font-bold text-m3-onSurfaceVariant">/<span id="target-fib-g">0</span>g</span></p>
+              <div class="m3-progress-track h-2 mt-1.5 bg-m3-bg">
+                <div id="bar-fib-fill" class="m3-progress-fill bg-lime-600" style="width:0%"></div>
+              </div>
+              <span id="rest-fib-g" class="m3-stat-s">--</span>
             </div>
           </div>
 
-          <div class="p-2.5 rounded-2xl bg-m3-surfaceLow">
-            <div class="flex items-center justify-between text-[10px] font-extrabold mb-1">
-              <span class="text-emerald-700">Proteine</span>
-              <span id="bar-prot-pct" class="m3-tabular text-m3-onSurfaceVariant">0%</span>
+          <button type="button" onclick="openWeightModal(selectedDate)" class="w-full p-2.5 rounded-2xl bg-m3-secondaryContainer/65 text-m3-onSecondaryContainer flex items-center justify-between gap-2 active:scale-[0.99] transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="material-symbols-rounded text-lg text-m3-primary shrink-0">monitor_weight</span>
+              <p id="diary-weight-pill" class="text-xs font-extrabold truncate">Tocca per registrare il peso</p>
             </div>
-            <p class="m3-tabular text-xs font-extrabold mb-2">
-              <span id="val-prot-g">0</span>g <span class="text-[10px] font-semibold text-m3-onSurfaceVariant">/ <span id="target-prot-g">0</span>g</span>
-            </p>
-            <div class="m3-progress-track">
-              <div id="bar-prot-fill" class="m3-progress-fill bg-emerald-500" style="width:0%"></div>
-            </div>
-          </div>
-
-          <div class="p-2.5 rounded-2xl bg-m3-surfaceLow">
-            <div class="flex items-center justify-between text-[10px] font-extrabold mb-1">
-              <span class="text-rose-700">Grassi</span>
-              <span id="bar-fat-pct" class="m3-tabular text-m3-onSurfaceVariant">0%</span>
-            </div>
-            <p class="m3-tabular text-xs font-extrabold mb-2">
-              <span id="val-fat-g">0</span>g <span class="text-[10px] font-semibold text-m3-onSurfaceVariant">/ <span id="target-fat-g">0</span>g</span>
-            </p>
-            <div class="m3-progress-track">
-              <div id="bar-fat-fill" class="m3-progress-fill bg-rose-500" style="width:0%"></div>
-            </div>
-          </div>
-        </div>
+            <span class="material-symbols-rounded text-base shrink-0">chevron_right</span>
+          </button>
         </div>
       </section>
 
@@ -504,37 +650,53 @@
     <!-- ==================== TAB 2: PESO & PROGRESSI GIORNALIERI ==================== -->
     <main id="view-weight" class="view-section hidden flex-1 px-3.5 pt-3.5 space-y-4">
 
-      <!-- SCHEDE PROGRESSI: PESO / MISURE / CALORIE -->
-      <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-m3-surfaceHigh">
-        <button type="button" id="ptab-weight" onclick="setProgressTab('weight')" class="py-2 rounded-full text-xs font-extrabold transition">Peso</button>
-        <button type="button" id="ptab-measures" onclick="setProgressTab('measures')" class="py-2 rounded-full text-xs font-extrabold transition">Misure</button>
-        <button type="button" id="ptab-calories" onclick="setProgressTab('calories')" class="py-2 rounded-full text-xs font-extrabold transition">Calorie</button>
+      <!-- SCHEDE PROGRESSI: PESO / MISURE / CALORIE / PASSI -->
+      <div class="m3-tabbar grid-cols-4" role="tablist" aria-label="Sezioni dei progressi">
+        <button type="button" role="tab" id="ptab-weight" onclick="setProgressTab('weight')" class="m3-tab" aria-selected="true">
+          <span class="material-symbols-rounded">monitor_weight</span><span>Peso</span>
+        </button>
+        <button type="button" role="tab" id="ptab-measures" onclick="setProgressTab('measures')" class="m3-tab" aria-selected="false">
+          <span class="material-symbols-rounded">straighten</span><span>Misure</span>
+        </button>
+        <button type="button" role="tab" id="ptab-calories" onclick="setProgressTab('calories')" class="m3-tab" aria-selected="false">
+          <span class="material-symbols-rounded">local_fire_department</span><span>Calorie</span>
+        </button>
+        <button type="button" role="tab" id="ptab-steps" onclick="setProgressTab('steps')" class="m3-tab" aria-selected="false">
+          <span class="material-symbols-rounded">directions_walk</span><span>Passi</span>
+        </button>
       </div>
 
       <div id="wp-weight" class="space-y-4">
 
-      <!-- RIEPILOGO PESO: peso attuale, progresso, arrivo previsto -->
-      <section class="m3-card p-4 bg-gradient-to-br from-m3-primaryContainer/75 via-m3-surface to-m3-secondaryContainer/50 border border-m3-outline/15 space-y-4">
+      <!-- RIEPILOGO PESO: peso di tendenza, progresso, arrivo previsto -->
+      <section class="m3-card p-4 bg-gradient-to-br from-m3-primaryContainer/70 via-m3-surface to-m3-secondaryContainer/45 border border-m3-outline/15 space-y-4">
         <div class="flex items-start justify-between gap-3">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">Peso attuale</span>
-            <p id="w-kpi-current" class="text-4xl font-extrabold text-m3-primary leading-none mt-1">--</p>
+          <div class="min-w-0">
+            <span id="w-kpi-label" class="text-[10px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">Peso di tendenza</span>
+            <div class="flex items-baseline gap-1 mt-1">
+              <p id="w-kpi-current" class="text-[40px] font-extrabold text-m3-primary leading-none tracking-tight">--</p>
+              <span id="w-kpi-unit" class="text-sm font-extrabold text-m3-primary/65">kg</span>
+            </div>
+            <p id="w-kpi-raw" class="text-[10.5px] font-bold text-m3-onSurfaceVariant leading-snug mt-1.5">Nessuna pesata registrata</p>
           </div>
-          <div class="text-right">
-            <span id="w-progress-badge" class="inline-block text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-m3-primary text-m3-onPrimary">In corso</span>
-            <p class="text-[11px] font-bold text-m3-onSurfaceVariant mt-1.5">Da inizio: <span id="w-kpi-delta" class="text-sm font-extrabold mt-0.5">--</span></p>
+          <div class="shrink-0 flex flex-col items-end gap-1.5">
+            <span id="w-progress-badge" class="m3-chip bg-m3-primary text-m3-onPrimary">Da impostare</span>
+            <span id="w-kpi-delta" class="m3-chip bg-m3-surface/85 text-m3-onSurfaceVariant">--</span>
+            <span id="w-kpi-rate" class="m3-chip bg-m3-surface/85 text-m3-onSurfaceVariant">--</span>
           </div>
         </div>
 
         <button type="button" onclick="openWeightModal()" class="w-full py-3 rounded-full bg-m3-primary text-m3-onPrimary font-extrabold text-xs active:scale-[0.99] transition flex items-center justify-center gap-1.5 shadow-md">
           <span class="material-symbols-rounded text-lg">add</span>
           <span>Aggiungi pesata</span>
-        </button><div class="space-y-1.5">
+        </button>
+
+        <div class="space-y-1.5">
           <div class="flex items-center justify-between text-[11px] font-bold text-m3-onSurfaceVariant">
             <span>Partenza <span id="w-kpi-start" class="text-m3-onSurface font-extrabold">--</span></span>
             <span>Meta <span id="w-kpi-target" class="text-m3-primary font-extrabold">--</span></span>
           </div>
-          <div class="m3-progress-track h-2.5 bg-m3-bg border border-m3-outline/10">
+          <div class="m3-progress-track h-3 bg-m3-bg border border-m3-outline/10">
             <div id="w-progress-bar" class="m3-progress-fill bg-m3-primary" style="width: 0%"></div>
           </div>
           <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold">
@@ -543,20 +705,43 @@
           </div>
         </div>
 
-        <div class="p-3 rounded-2xl bg-m3-bg/85 border border-m3-outline/10 flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-m3-primaryContainer text-m3-onPrimaryContainer flex items-center justify-center shrink-0">
-            <span id="t-eta-icon" class="material-symbols-rounded icon-filled text-2xl">flag</span>
+        <div class="p-3.5 rounded-[22px] bg-m3-bg/85 border border-m3-outline/10 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="m3-sec-icon bg-m3-primaryContainer text-m3-onPrimaryContainer">
+              <span id="t-eta-icon" class="material-symbols-rounded icon-filled text-[22px]">flag</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">Arrivo previsto</span>
+              <p id="t-eta-date" class="text-base font-extrabold text-m3-primary leading-tight">--</p>
+              <p id="t-eta-sub" class="text-[11px] font-bold text-m3-onSurfaceVariant leading-snug">--</p>
+            </div>
           </div>
-          <div class="min-w-0">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">Arrivo previsto</span>
-            <p id="t-eta-date" class="text-base font-extrabold text-m3-primary leading-tight">--</p>
-            <p id="t-eta-sub" class="text-[11px] font-bold text-m3-onSurfaceVariant leading-snug">--</p>
+
+          <div id="t-eta-range" class="hidden grid grid-cols-2 gap-2">
+            <div class="m3-stat">
+              <span class="m3-stat-k">Se tutto fila</span>
+              <p id="t-eta-opt" class="m3-stat-v text-emerald-700 text-[13px]">--</p>
+            </div>
+            <div class="m3-stat">
+              <span class="m3-stat-k">Più prudente</span>
+              <p id="t-eta-pess" class="m3-stat-v text-[13px]">--</p>
+            </div>
+          </div>
+
+          <div id="t-confidence" class="hidden flex items-start gap-1.5 text-[10.5px] font-bold text-m3-onSurfaceVariant leading-snug">
+            <span class="material-symbols-rounded text-sm shrink-0">insights</span>
+            <span id="t-confidence-text"></span>
           </div>
         </div>
 
         <div id="t-warn" class="hidden p-3 rounded-2xl bg-amber-500/20 text-amber-900 text-[11px] font-bold flex items-start gap-2">
           <span class="material-symbols-rounded text-base shrink-0">warning</span>
           <span id="t-warn-text"></span>
+        </div>
+
+        <div id="t-plateau" class="hidden p-3 rounded-2xl bg-m3-tertiaryContainer/70 text-m3-onTertiaryContainer text-[11px] font-bold flex items-start gap-2">
+          <span class="material-symbols-rounded text-base shrink-0">pause_circle</span>
+          <span id="t-plateau-text"></span>
         </div>
 
         <details class="group">
@@ -566,20 +751,20 @@
           </summary>
           <div class="pt-3 space-y-3">
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="p-2.5 rounded-2xl bg-m3-bg/85 border border-m3-outline/10">
-                <span class="text-[9px] font-extrabold uppercase text-m3-onSurfaceVariant block">Consumi</span>
-                <p id="t-burn" class="text-sm font-extrabold mt-0.5">--</p>
-                <span id="t-burn-sub" class="text-[9px] text-m3-onSurfaceVariant">kcal al giorno</span>
+              <div class="m3-stat">
+                <span class="m3-stat-k">Consumi</span>
+                <p id="t-burn" class="m3-stat-v">--</p>
+                <span id="t-burn-sub" class="m3-stat-s">kcal al giorno</span>
               </div>
-              <div class="p-2.5 rounded-2xl bg-m3-bg/85 border border-m3-outline/10">
-                <span class="text-[9px] font-extrabold uppercase text-m3-onSurfaceVariant block">Mangi</span>
-                <p id="t-eat" class="text-sm font-extrabold text-m3-primary mt-0.5">--</p>
-                <span id="t-eat-sub" class="text-[9px] text-m3-onSurfaceVariant">kcal in media</span>
+              <div class="m3-stat">
+                <span class="m3-stat-k">Mangi</span>
+                <p id="t-eat" class="m3-stat-v text-m3-primary">--</p>
+                <span id="t-eat-sub" class="m3-stat-s">kcal in media</span>
               </div>
-              <div class="p-2.5 rounded-2xl bg-m3-bg/85 border border-m3-outline/10">
-                <span class="text-[9px] font-extrabold uppercase text-m3-onSurfaceVariant block">Ritmo</span>
-                <p id="t-rate" class="text-sm font-extrabold text-emerald-600 mt-0.5">--</p>
-                <span id="t-rate-sub" class="text-[9px] text-m3-onSurfaceVariant">kg a settimana</span>
+              <div class="m3-stat">
+                <span class="m3-stat-k">Ritmo</span>
+                <p id="t-rate" class="m3-stat-v text-emerald-600">--</p>
+                <span id="t-rate-sub" class="m3-stat-s">kg a settimana</span>
               </div>
             </div>
             <p id="t-explain" class="text-[11px] text-m3-onSurfaceVariant leading-relaxed"></p>
@@ -608,14 +793,12 @@
             <h3 class="text-sm font-extrabold leading-tight">Andamento del peso</h3>
             <p id="weight-chart-subtitle" class="text-[11px] font-medium text-m3-onSurfaceVariant mt-0.5 truncate">Tocca o trascina sul grafico per esplorare</p>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="px-2 py-0.5 rounded-full bg-m3-surfaceLow text-[10px] font-extrabold flex items-center gap-1">
-              <span class="w-2 h-2 rounded-full bg-m3-primary inline-block"></span>Peso
-            </span>
-            <span class="px-2 py-0.5 rounded-full bg-m3-surfaceLow text-[10px] font-extrabold flex items-center gap-1">
-              <span class="w-2.5 h-0.5 bg-amber-500 rounded-full inline-block"></span>Target
-            </span>
-          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="m3-chip bg-m3-surfaceLow"><span class="w-2 h-2 rounded-full bg-m3-primary inline-block"></span>Pesate</span>
+          <span class="m3-chip bg-m3-surfaceLow"><span class="w-3 h-0.5 rounded-full inline-block" style="background:#0E7490"></span>Tendenza</span>
+          <span class="m3-chip bg-m3-surfaceLow"><span class="w-3 h-0.5 bg-amber-500 rounded-full inline-block"></span>Meta</span>
         </div>
 
         <!-- FILTRI PERIODO M3 SEGMENTED PILLS -->
@@ -852,6 +1035,136 @@
         </details>
       </div>
 
+      <!-- ===== PASSI: 1) oggi  2) registra  3) settimana  4) andamento  5) storico ===== -->
+      <div id="wp-steps" class="hidden space-y-4">
+
+        <!-- 1. OGGI: anello + numeri derivati -->
+        <section class="m3-card p-4 bg-gradient-to-br from-m3-tertiaryContainer/55 via-m3-surface to-m3-primaryContainer/35 border border-m3-outline/15 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-base font-extrabold leading-tight">Passi</h2>
+              <p id="st-hero-sub" class="text-[11px] font-bold text-m3-onSurfaceVariant truncate">--</p>
+            </div>
+            <button type="button" onclick="openStepsGoal()" class="shrink-0 px-3 py-1.5 rounded-full bg-m3-surface/85 border border-m3-outline/15 text-[10.5px] font-extrabold flex items-center gap-1 active:scale-95 transition">
+              <span class="material-symbols-rounded text-sm">flag</span>
+              <span id="st-goal-chip">8.000</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="relative w-[116px] h-[116px] shrink-0">
+              <svg viewBox="0 0 128 128" class="w-full h-full">
+                <circle cx="64" cy="64" r="52" fill="none" class="m3-ring-track" stroke-width="12" />
+                <circle id="st-ring" cx="64" cy="64" r="52" fill="none" stroke="var(--m3-primary)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" class="m3-ring-fill" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="material-symbols-rounded icon-filled text-m3-primary text-lg leading-none">directions_walk</span>
+                <p id="st-ring-val" class="m3-tabular text-[21px] font-extrabold leading-none mt-0.5">0</p>
+                <p id="st-ring-pct" class="text-[9.5px] font-extrabold text-m3-onSurfaceVariant leading-none mt-0.5">0%</p>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1 grid grid-cols-1 gap-2">
+              <div class="m3-stat">
+                <span class="m3-stat-k">Energia</span>
+                <p id="st-kcal" class="m3-stat-v text-amber-700">-- <span class="text-[11px]">kcal</span></p>
+                <span class="m3-stat-s">oltre al metabolismo</span>
+              </div>
+              <div class="m3-stat">
+                <span class="m3-stat-k">Distanza</span>
+                <p id="st-km" class="m3-stat-v">-- <span class="text-[11px]">km</span></p>
+                <span id="st-km-sub" class="m3-stat-s">stima sulla tua altezza</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="st-hero-msg" class="text-[11px] font-bold text-m3-onSurfaceVariant leading-snug"></p>
+        </section>
+
+        <!-- 2. REGISTRA -->
+        <section class="m3-card p-4 border border-m3-outline/10 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="m3-sec-head">
+              <div class="m3-sec-icon bg-m3-primaryContainer text-m3-onPrimaryContainer"><span class="material-symbols-rounded icon-filled text-lg">add_circle</span></div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold leading-tight">Registra i passi</h3>
+                <p id="st-form-hint" class="text-[10px] text-m3-onSurfaceVariant truncate">Un valore per ogni giorno</p>
+              </div>
+            </div>
+            <span id="st-form-badge" class="m3-chip bg-m3-surfaceHigh text-m3-onSurfaceVariant shrink-0">--</span>
+          </div>
+
+          <form onsubmit="handleSaveSteps(event)" class="space-y-2.5">
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setStepsQuickDate(0)" class="px-3 py-2 rounded-xl bg-m3-surfaceHigh text-[11px] font-extrabold active:scale-95 transition">Oggi</button>
+              <button type="button" onclick="setStepsQuickDate(-1)" class="px-3 py-2 rounded-xl bg-m3-surfaceHigh text-[11px] font-extrabold active:scale-95 transition">Ieri</button>
+              <input type="date" id="st-form-date" onchange="onStepsDateChange()" required class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-m3-surfaceHigh border border-m3-outline/15 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-m3-primary" />
+            </div>
+
+            <div class="flex items-center justify-between h-12 bg-m3-surfaceHigh rounded-2xl border border-m3-outline/15 px-1.5 gap-1">
+              <button type="button" onclick="stepStepsField(-500)" class="w-9 h-9 shrink-0 rounded-xl bg-m3-surface flex items-center justify-center active:scale-90 transition" aria-label="Meno 500 passi"><span class="material-symbols-rounded text-base">remove</span></button>
+              <input type="number" inputmode="numeric" step="1" min="0" max="200000" id="st-form-val" placeholder="0" class="w-full min-w-0 flex-1 text-center bg-transparent font-extrabold text-xl m3-tabular focus:outline-none" />
+              <button type="button" onclick="stepStepsField(500)" class="w-9 h-9 shrink-0 rounded-xl bg-m3-surface flex items-center justify-center active:scale-90 transition" aria-label="Più 500 passi"><span class="material-symbols-rounded text-base">add</span></button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="stepStepsField(1000)" class="py-1.5 rounded-full bg-m3-surfaceLow border border-m3-outline/15 text-[10px] font-extrabold active:scale-95 transition">+1.000</button>
+              <button type="button" onclick="stepStepsField(2500)" class="py-1.5 rounded-full bg-m3-surfaceLow border border-m3-outline/15 text-[10px] font-extrabold active:scale-95 transition">+2.500</button>
+              <button type="button" onclick="stepStepsField(5000)" class="py-1.5 rounded-full bg-m3-surfaceLow border border-m3-outline/15 text-[10px] font-extrabold active:scale-95 transition">+5.000</button>
+              <button type="button" onclick="setStepsField(0)" class="py-1.5 rounded-full bg-m3-surfaceLow border border-m3-outline/15 text-[10px] font-extrabold active:scale-95 transition">Azzera</button>
+            </div>
+
+            <input type="text" id="st-form-note" placeholder="Nota opzionale (es. giro in centro)" class="w-full h-11 px-3.5 rounded-2xl bg-m3-surfaceHigh border border-m3-outline/15 font-semibold text-xs focus:outline-none focus:ring-2 focus:ring-m3-primary" />
+
+            <button type="submit" class="w-full h-11 rounded-2xl bg-m3-primary text-m3-onPrimary font-extrabold text-xs active:scale-[0.99] transition flex items-center justify-center gap-1.5 shadow-sm">
+              <span class="material-symbols-rounded text-base">check</span>
+              <span id="st-submit-label">Salva passi</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- 3. SETTIMANA -->
+        <section class="m3-card p-4 border border-m3-outline/10 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold leading-tight">Ultimi 7 giorni</h3>
+              <p id="st-week-sub" class="text-[11px] font-medium text-m3-onSurfaceVariant mt-0.5 truncate">--</p>
+            </div>
+            <span id="st-week-badge" class="m3-chip bg-m3-secondaryContainer text-m3-onSecondaryContainer shrink-0">--</span>
+          </div>
+          <div id="st-week" class="flex items-end gap-1.5"></div>
+          <div id="st-week-stats" class="grid grid-cols-3 gap-2"></div>
+        </section>
+
+        <!-- 4. ANDAMENTO -->
+        <section class="m3-card p-4 border border-m3-outline/10 space-y-3">
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold leading-tight">Andamento</h3>
+            <p id="st-chart-sub" class="text-[11px] font-medium text-m3-onSurfaceVariant mt-0.5">--</p>
+          </div>
+          <div id="st-ranges" class="grid grid-cols-5 gap-1 bg-m3-surfaceHigh p-1 rounded-full"></div>
+          <div id="st-chart-svg-readout" class="hidden px-3 py-2 rounded-2xl bg-m3-surfaceLow flex items-center justify-between gap-2 min-h-[46px]"></div>
+          <div class="m3-chart-canvas p-2 overflow-hidden">
+            <div class="w-full h-[220px]"><svg id="st-chart-svg" class="m3-chart-svg w-full h-full block" viewBox="0 0 360 220" preserveAspectRatio="xMidYMid meet"></svg></div>
+          </div>
+          <div id="st-chart-svg-stats" class="hidden grid grid-cols-3 gap-2"></div>
+        </section>
+
+        <!-- 5. STORICO -->
+        <details id="st-history-details" class="m3-card border border-m3-outline/10 group">
+          <summary class="p-4 cursor-pointer list-none flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-sm font-extrabold leading-tight">Storico passi</h3>
+              <p class="text-[10px] text-m3-onSurfaceVariant truncate">Tocca un giorno per modificarlo</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="st-count" class="m3-chip bg-m3-secondaryContainer text-m3-onSecondaryContainer">0</span>
+              <span class="material-symbols-rounded text-m3-onSurfaceVariant group-open:rotate-180 transition-transform">expand_more</span>
+            </div>
+          </summary>
+          <div id="st-history" class="px-4 pb-4 space-y-2"></div>
+        </details>
+      </div>
+
     </main>
 
     <!-- ==================== PROFILO: DATI PERSONALI, OBIETTIVO, CALORIE (RIDISEGNATO) ==================== -->
@@ -1005,23 +1318,28 @@
               <span class="material-symbols-rounded text-xl">chair</span>
               <span class="block text-xs font-extrabold mt-1">Poco</span>
               <span class="block text-[10px] font-semibold opacity-80 leading-snug">Lavoro seduto, niente sport</span>
+              <span class="p-act-eq block text-[10px] font-extrabold leading-tight mt-1.5 pt-1.5 border-t border-m3-outline/20"></span>
             </button>
             <button type="button" data-act="1.375" onclick="setProfileAct('1.375')" class="p-act-btn p-3 rounded-2xl text-left transition border-2 active:scale-[0.98]">
               <span class="material-symbols-rounded text-xl">directions_walk</span>
               <span class="block text-xs font-extrabold mt-1">Leggero</span>
               <span class="block text-[10px] font-semibold opacity-80 leading-snug">Camminate o sport 1-3 volte</span>
+              <span class="p-act-eq block text-[10px] font-extrabold leading-tight mt-1.5 pt-1.5 border-t border-m3-outline/20"></span>
             </button>
             <button type="button" data-act="1.55" onclick="setProfileAct('1.55')" class="p-act-btn p-3 rounded-2xl text-left transition border-2 active:scale-[0.98]">
               <span class="material-symbols-rounded text-xl">directions_run</span>
               <span class="block text-xs font-extrabold mt-1">Medio</span>
               <span class="block text-[10px] font-semibold opacity-80 leading-snug">Allenamento 3-5 volte</span>
+              <span class="p-act-eq block text-[10px] font-extrabold leading-tight mt-1.5 pt-1.5 border-t border-m3-outline/20"></span>
             </button>
             <button type="button" data-act="1.725" onclick="setProfileAct('1.725')" class="p-act-btn p-3 rounded-2xl text-left transition border-2 active:scale-[0.98]">
               <span class="material-symbols-rounded text-xl">fitness_center</span>
               <span class="block text-xs font-extrabold mt-1">Alto</span>
               <span class="block text-[10px] font-semibold opacity-80 leading-snug">Allenamento 6-7 volte</span>
+              <span class="p-act-eq block text-[10px] font-extrabold leading-tight mt-1.5 pt-1.5 border-t border-m3-outline/20"></span>
             </button>
           </div>
+          <p id="p-act-note" class="text-[10px] text-m3-onSurfaceVariant leading-snug"></p>
         </section>
 
         <!-- 4. QUANTO CONSUMI -->
@@ -2070,6 +2388,27 @@
                   <input type="number" step="0.1" min="0" id="man-fat" oninput="updateManualKcalPreview()" placeholder="0" class="w-full px-2.5 py-2 rounded-xl bg-m3-surfaceHigh font-extrabold text-xs focus:outline-none focus:ring-2 focus:ring-m3-primary" />
                 </div>
               </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold text-lime-700 mb-0.5">Fibre (g)</label>
+                  <input type="number" step="0.1" min="0" id="man-fiber" placeholder="0" class="w-full px-2.5 py-2 rounded-xl bg-m3-surfaceHigh font-extrabold text-xs focus:outline-none focus:ring-2 focus:ring-m3-primary" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-amber-700 mb-0.5">Zuccheri (g)</label>
+                  <input type="number" step="0.1" min="0" id="man-sugars" placeholder="--" class="w-full px-2.5 py-2 rounded-xl bg-m3-surfaceHigh font-extrabold text-xs focus:outline-none focus:ring-2 focus:ring-m3-primary" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-rose-700 mb-0.5">Saturi (g)</label>
+                  <input type="number" step="0.1" min="0" id="man-sat" placeholder="--" class="w-full px-2.5 py-2 rounded-xl bg-m3-surfaceHigh font-extrabold text-xs focus:outline-none focus:ring-2 focus:ring-m3-primary" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold text-sky-700 mb-0.5">Sale (g)</label>
+                  <input type="number" step="0.01" min="0" id="man-salt" placeholder="--" class="w-full px-2.5 py-2 rounded-xl bg-m3-surfaceHigh font-extrabold text-xs focus:outline-none focus:ring-2 focus:ring-m3-primary" />
+                </div>
+                <p class="col-span-2 text-[9.5px] font-semibold text-m3-onSurfaceVariant leading-snug self-end pb-1">Zuccheri e saturi stanno già dentro a carboidrati e grassi: non cambiano le calorie. Lascia vuoto quello che non sai.</p>
+              </div>
             </div>
 
             <p id="man-kcal-warn" class="hidden text-[10px] font-bold text-amber-800 bg-amber-500/15 px-3 py-2 rounded-xl leading-snug"></p>
@@ -2214,12 +2553,240 @@
 
     // 5 REQUIRED MEALS (Strictly Material Symbols Rounded Icons - Zero Emojis)
     const MEALS = [
-      { key: 'colazione', label: 'Colazione', icon: 'wb_twilight', color: 'text-amber-600', bg: 'bg-amber-500/15' },
-      { key: 'spuntino_mattina', label: 'Spuntino Mattina', icon: 'bakery_dining', color: 'text-orange-600', bg: 'bg-orange-500/15' },
-      { key: 'pranzo', label: 'Pranzo', icon: 'sunny', color: 'text-emerald-600', bg: 'bg-emerald-500/15' },
-      { key: 'spuntino_pomeriggio', label: 'Spuntino Pomeriggio', icon: 'nutrition', color: 'text-rose-600', bg: 'bg-rose-500/15' },
-      { key: 'cena', label: 'Cena', icon: 'bedtime', color: 'text-indigo-600', bg: 'bg-indigo-500/15' }
+      // `hex` serve all'anello del riepilogo: l'SVG non legge le classi Tailwind
+      { key: 'colazione', label: 'Colazione', short: 'Colazione', icon: 'wb_twilight', color: 'text-amber-600', bg: 'bg-amber-500/15', hex: '#D97706' },
+      // ciano e non arancio: accanto alla colazione nella barra del riepilogo non si distinguevano
+      { key: 'spuntino_mattina', label: 'Spuntino Mattina', short: 'Spunt. mattina', icon: 'bakery_dining', color: 'text-cyan-700', bg: 'bg-cyan-500/15', hex: '#0E7490' },
+      { key: 'pranzo', label: 'Pranzo', short: 'Pranzo', icon: 'sunny', color: 'text-emerald-600', bg: 'bg-emerald-500/15', hex: '#059669' },
+      { key: 'spuntino_pomeriggio', label: 'Spuntino Pomeriggio', short: 'Spunt. pomer.', icon: 'nutrition', color: 'text-rose-600', bg: 'bg-rose-500/15', hex: '#E11D48' },
+      { key: 'cena', label: 'Cena', short: 'Cena', icon: 'bedtime', color: 'text-indigo-600', bg: 'bg-indigo-500/15', hex: '#4F46E5' }
     ];
+
+    // Fibre (g per 100 g) dalle tabelle di riferimento CREA/BDA, nello stesso stato in cui
+    // il catalogo dichiara gli altri valori (crudo o cotto a seconda della voce).
+    // Gli alimenti non elencati valgono 0: per carne, pesce, uova, latticini e oli
+    // lo zero è il dato corretto, non un dato mancante.
+    const FIBRE_100G = {
+      // Prodotti confezionati e piatti
+      'Biscotti Privolat Misura (Senza Latte e Uova)': 3.0,
+      'Biscotti Dolce Senza Misura (Senza Zuccheri)': 3.5,
+      'Granetti Classici Mulino Bianco': 3.0,
+      'Tarallini BIO all\'Olio Extravergine di Oliva': 3.0,
+      'Riso Parboiled': 1.0,
+      'Pasta di Grano Saraceno o Senza Glutine': 2.5,
+      'Pan Grattato': 3.5,
+      'Pane Tostato': 4.0,
+      'Piadina / Piadella Mulino Bianco': 2.5,
+      'Minestrone Leggerezza Orogel': 2.0,
+      'Pizza Margherita con Olio EVO': 2.0,
+      'Latte di Riso': 0.2,
+      'Funghi Porcini / Champignon': 2.3,
+
+      // Cereali, pasta, riso, pane e colazione
+      'Pasta di Semola (Spaghetti, Penne, Fusilli)': 2.7,
+      'Pasta Integrale di Grano Duro': 6.3,
+      'Pasta di Lenticchie Rosse / Legumi': 8.0,
+      'Pasta all\'Uovo (Tagliatelle, Fettuccine)': 2.9,
+      'Riso Basmati': 1.3,
+      'Riso Carnaroli / Arborio': 1.0,
+      'Riso Integrale': 3.4,
+      'Riso Venere Nero': 4.5,
+      'Farro Perlato': 6.8,
+      'Orzo Perlato': 9.2,
+      'Quinoa': 7.0,
+      'Cous Cous': 5.0,
+      'Fiocchi di Avena': 10.0,
+      'Farina di Avena': 9.0,
+      'Muesli Croccante / Granola Proteica': 7.0,
+      'Corn Flakes Cereali Classici': 3.0,
+      'Biscotti Secchi / Oro Saiwa / Petit': 2.5,
+      'Biscotti Integrali (es. Misura / Mulino Bianco)': 5.5,
+      'Fette Biscottate Classiche / Integrali': 5.0,
+      'Wasa Fette Croccanti di Segale': 17.0,
+      'Pane Integrale': 6.5,
+      'Pane Bianco Comune / Rosetta': 3.2,
+      'Pane di Segale': 8.0,
+      'Pane in Cassetta / Pancarré Integrale': 5.5,
+      'Gallette di Riso': 2.0,
+      'Gallette di Mais': 2.5,
+      'Crackers Integrali': 6.0,
+      'Taralli Pugliesi all\'Olio di Oliva': 3.0,
+      'Grissini Torinesi / Fagolosi': 3.5,
+      'Piadina Sfogliata / Integrale': 3.5,
+      'Gnocchi di Patate': 1.5,
+      'Patate Fresche': 1.6,
+      'Patate Dolci / Americane': 3.0,
+      'Farina di Mais per Polenta': 2.5,
+
+      // Legumi e proteine vegetali
+      'Lenticchie Cotte / in Scatola Sgocciolate': 7.9,
+      'Ceci Cotti / in Scatola Sgocciolati': 7.6,
+      'Fagioli Borlotti / Cannellini Cotti': 7.5,
+      'Piselli Fini Cotti': 5.2,
+      'Edamame Fagioli di Soia Cotti': 5.2,
+      'Tofu al Naturale / Affumicato': 1.2,
+      'Seitan alla Piastra': 1.0,
+      'Burger Vegetale di Soia / Legumi': 4.0,
+      'Hummus di Ceci': 6.0,
+
+      // Frutta secca, semi, condimenti e dolciumi
+      'Mandorle Sgusciate': 12.5,
+      'Noci Sgusciate': 6.7,
+      'Nocciole Tostate': 9.4,
+      'Anacardi': 3.0,
+      'Pistacchi Sgusciati': 10.3,
+      'Burro di Arachidi 100% Naturale': 7.0,
+      'Crema 100% Mandorle / Pistacchio / Nocciole': 9.0,
+      'Avocado Hass Maturo': 6.7,
+      'Olive Verdi / Nere Denocciolate': 3.5,
+      'Semi di Chia / Lino / Zucca / Girasole': 18.0,
+      'Cioccolato Fondente 85% - 90%': 12.0,
+      'Marmellata / Confettura 100% Frutta (es. Rigoni)': 1.5,
+      'Nutella Ferrero Crema Spalmabile': 3.4,
+      'Pesto alla Genovese': 1.5,
+      'Passata / Salsa di Pomodoro Semplice': 1.3,
+
+      // Frutta fresca
+      'Mela (Golden, Fuji, Annurca, Granny Smith)': 2.0,
+      'Banana': 2.6,
+      'Pera': 3.1,
+      'Arancia': 1.6,
+      'Mandarini / Clementine': 1.7,
+      'Fragole Fresche': 1.6,
+      'Mirtilli / Lamponi / Frutti di Bosco': 5.0,
+      'Kiwi': 2.2,
+      'Pesca / Pesca Noce': 1.6,
+      'Albicocche Fresche': 1.5,
+      'Ananas Fresco a Fette': 1.0,
+      'Melone Giallo / Cantalupo': 0.7,
+      'Anguria / Cocomero': 0.2,
+      'Uva Bianca / Nera': 1.5,
+      'Datteri Medjool Denocciolati': 8.0,
+
+      // Verdure e ortaggi
+      'Verdure Miste Grigliate / Cotte': 2.5,
+      'Zucchine Fresche': 1.2,
+      'Insalata Mista / Lattuga / Iceberg / Rucola': 1.5,
+      'Pomodori / Pomodorini Ciliegino / Datterino': 1.2,
+      'Broccoli / Cime di Rapa': 3.0,
+      'Cavolfiore / Cavolo Romano': 2.4,
+      'Spinaci / Bieta / Erbette': 1.9,
+      'Carote Crude o Cotte': 3.1,
+      'Peperoni Rossi / Gialli': 1.9,
+      'Melanzane': 2.6,
+      'Finocchi Freschi': 2.2,
+      'Cetrioli': 0.8,
+      'Fagiolini Verdi Lessi': 2.9,
+      'Funghi Champignon Freschi': 2.3,
+      'Zucca Gialla (Delica / Butternut)': 1.4,
+      'Asparagi Verdi': 2.1,
+
+      // Bevande vegetali e proteici
+      'Yogurt di Soia Vegetale Senza Zuccheri (Valsoia / Alpro)': 0.5,
+      'Bevanda di Avena / Mandorla / Soia Senza Zuccheri': 0.8,
+      'Barretta Proteica Low Sugar': 5.0
+    };
+
+    // Zuccheri, grassi saturi e sale (g per 100 g), nell'ordine [zuccheri, saturi, sale].
+    // Valori di riferimento CREA/etichetta. Gli alimenti non elencati restano senza dato:
+    // qui "non lo so" conta, perché sul petto di pollo lo zucchero è davvero 0
+    // ma i grassi saturi no, e scrivere 0 su entrambi sarebbe una bugia.
+    const EXTRA_100G = {
+      // Cereali, pane e colazione
+      'Pasta di Semola (Spaghetti, Penne, Fusilli)': [2.8, 0.5, 0.01],
+      'Pasta Integrale di Grano Duro': [3.0, 0.5, 0.02],
+      'Pasta di Grano Saraceno o Senza Glutine': [1.5, 0.3, 0.02],
+      'Riso Parboiled': [0.2, 0.2, 0],
+      'Riso Basmati': [0.1, 0.2, 0],
+      'Riso Integrale': [0.8, 0.5, 0],
+      'Fiocchi di Avena': [1.0, 1.2, 0.02],
+      'Fette Biscottate Classiche / Integrali': [6.0, 1.2, 1.0],
+      'Pane Integrale': [2.5, 0.5, 1.2],
+      'Pane Bianco Comune / Rosetta': [2.0, 0.4, 1.3],
+      'Pane Tostato': [3.5, 0.6, 1.3],
+      'Pan Grattato': [3.0, 0.4, 1.3],
+      'Granetti Classici Mulino Bianco': [12.0, 1.5, 1.2],
+      'Piadina / Piadella Mulino Bianco': [2.5, 4.5, 1.4],
+      'Tarallini BIO all\'Olio Extravergine di Oliva': [1.5, 3.0, 1.5],
+      'Biscotti Privolat Misura (Senza Latte e Uova)': [20.0, 3.0, 0.5],
+      'Biscotti Dolce Senza Misura (Senza Zuccheri)': [1.0, 4.0, 0.5],
+      'Patate Fresche': [0.8, 0.03, 0.01],
+      'Patate Dolci / Americane': [4.2, 0.05, 0.05],
+      'Pizza Margherita con Olio EVO': [2.5, 3.0, 1.2],
+      'Minestrone Leggerezza Orogel': [1.5, 0.1, 0.3],
+
+      // Carne e affettati
+      'Petto di Pollo': [0, 0.3, 0.1],
+      'Petto di Tacchino': [0, 0.2, 0.1],
+      'Cosciotti di Pollo senza pelle': [0, 1.2, 0.2],
+      'Filetto di Manzo Magro': [0, 1.5, 0.1],
+      'Filetto di Carne di Vitello Magro': [0, 0.8, 0.1],
+      'Filetto di Carne Suina Magro': [0, 1.0, 0.1],
+      'Hamburger di Manzo Magro': [0, 2.0, 0.3],
+      'Hamburger di Carne di Vitello Magra': [0, 1.2, 0.3],
+      'Arista di Maiale al Forno': [0, 2.0, 1.0],
+      'Bresaola della Valtellina IGP': [0, 0.6, 4.3],
+      'Fesa di Tacchino Arrosto (Affettato)': [0.5, 0.4, 2.3],
+      'Prosciutto Crudo Sgrassato': [0, 2.5, 4.5],
+      'Prosciutto Cotto Alta Qualità Magro': [0.5, 1.2, 2.0],
+
+      // Pesce
+      'Salmone Fresco Filetto': [0, 2.5, 0.1],
+      'Merluzzo / Nasello Filetto': [0, 0.1, 0.2],
+      'Tonno al Naturale Sgocciolato (Scatoletta)': [0, 0.2, 0.9],
+
+      // Uova e latticini
+      'Uova Intere di Gallina': [0.4, 2.8, 0.3],
+      'Latte Parzialmente Scremato': [4.8, 1.0, 0.1],
+      'Latte di Riso': [5.5, 0.1, 0.1],
+      'Bevanda di Avena / Mandorla / Soia Senza Zuccheri': [1.0, 0.2, 0.1],
+      'Yogurt Greco 0% Bianco (Conad / Coop / Esselunga / Milbona / Pavlakis)': [4.0, 0, 0.1],
+      'Mozzarella Vaccina Classica': [1.0, 10.0, 0.6],
+      'Parmigiano Reggiano / Grana Padano DOP': [0, 19.0, 1.6],
+      'Feta Greca DOP': [1.0, 14.0, 3.0],
+      'Asiago DOP': [0.5, 19.0, 1.7],
+      'Philadelphia Senza Lattosio': [3.5, 14.0, 0.9],
+
+      // Legumi
+      'Ceci Cotti / in Scatola Sgocciolati': [0.8, 0.3, 0.4],
+      'Fagioli Borlotti / Cannellini Cotti': [0.5, 0.1, 0.4],
+      'Piselli Fini Cotti': [3.5, 0.1, 0.3],
+      'Lenticchie Cotte / in Scatola Sgocciolate': [0.6, 0.1, 0.4],
+
+      // Frutta secca, condimenti e dolciumi
+      'Olio Extravergine di Oliva (EVO)': [0, 14.0, 0],
+      'Mandorle Sgusciate': [4.4, 3.9, 0.01],
+      'Noci Sgusciate': [2.6, 6.1, 0.01],
+      'Cioccolato Fondente 85% - 90%': [14.0, 28.0, 0.02],
+      'Nutella Ferrero Crema Spalmabile': [56.3, 10.6, 0.11],
+      'Miele Millefiori / Acacia': [80.0, 0, 0],
+
+      // Frutta
+      'Mela (Golden, Fuji, Annurca, Granny Smith)': [10.4, 0.03, 0],
+      'Banana': [15.4, 0.1, 0],
+      'Pera': [9.8, 0.02, 0],
+      'Arancia': [9.4, 0.02, 0],
+      'Fragole Fresche': [4.9, 0.02, 0],
+      'Kiwi': [9.0, 0.05, 0],
+
+      // Verdure
+      'Broccoli / Cime di Rapa': [1.5, 0.1, 0.05],
+      'Carote Crude o Cotte': [4.8, 0.03, 0.07],
+      'Spinaci / Bieta / Erbette': [0.4, 0.06, 0.2],
+      'Insalata Mista / Lattuga / Iceberg / Rucola': [1.0, 0.02, 0.02],
+      'Pomodori / Pomodorini Ciliegino / Datterino': [3.1, 0.03, 0.01],
+      'Zucchine Fresche': [2.2, 0.03, 0.01],
+      'Melanzane': [3.2, 0.03, 0.01],
+      'Finocchi Freschi': [1.0, 0.02, 0.1],
+      'Zucca Gialla (Delica / Butternut)': [2.5, 0.05, 0.01],
+      'Funghi Porcini / Champignon': [0.9, 0.05, 0.01],
+
+      // Bevande calde
+      'Orzo Solubile in Tazza': [1.0, 0, 0],
+      'Tazzina di Ginseng Amaro': [0.5, 0.1, 0],
+      'Tisana Sollievo Stomaco L\'Angelica': [0, 0, 0],
+      'Tisana Zenzero e Cannella L\'Angelica': [0, 0, 0]
+    };
 
     // COMPREHENSIVE ITALIAN CREA / BDA NUTRITIONAL CATALOG (150+ items with realistic servingGrams & portionDesc)
     const ITALIAN_FOOD_CATALOG = [
@@ -2427,12 +2994,17 @@
       { nome: 'Funghi Champignon Freschi', ean: '', carbo100g: 3.3, prot100g: 3.1, grassi100g: 0.3, defG: 150, portionDesc: '1 porzione (150g)' },
       { nome: 'Zucca Gialla (Delica / Butternut)', ean: '', carbo100g: 6.5, prot100g: 1.0, grassi100g: 0.1, defG: 200, portionDesc: '1 porzione (200g)' },
       { nome: 'Asparagi Verdi', ean: '', carbo100g: 3.9, prot100g: 2.2, grassi100g: 0.2, defG: 180, portionDesc: '1 mazzetto (180g)' }
-    ].map((item, idx) => ({
-      ...item,
-      id: 'cat_' + idx,
-      source: 'CREA IT',
-      kcal100g: Math.round((item.carbo100g * 4) + (item.prot100g * 4) + (item.grassi100g * 9))
-    }));
+    ].map((item, idx) => {
+      const x = EXTRA_100G[item.nome];
+      return {
+        ...item,
+        id: 'cat_' + idx,
+        source: 'CREA IT',
+        fibre100g: FIBRE_100G[item.nome] || 0,
+        ...(x ? { zuccheri100g: x[0], saturi100g: x[1], sale100g: x[2] } : {}),
+        kcal100g: Math.round((item.carbo100g * 4) + (item.prot100g * 4) + (item.grassi100g * 9))
+      };
+    });
 
     // ITALIAN -> ENGLISH DICTIONARY FOR USDA FOODDATA CENTRAL MULTI-API FALLBACK
     const IT_TO_EN_FOOD_MAP = {
@@ -2589,7 +3161,8 @@
         },
         customCatalog: [],
         days: {},    // completely empty: { 'YYYY-MM-DD': { colazione:[], spuntino_mattina:[], pranzo:[], spuntino_pomeriggio:[], cena:[] } }
-        weights: []  // completely empty: []
+        weights: [], // completely empty: []
+        steps: []    // un valore al giorno: { date, steps, note }
       };
     }
 
@@ -2598,7 +3171,7 @@
     // Conta solo i dati reali (ignora i giorni vuoti creati dalla UI)
     function summarizeStateData(st) {
       if (!st || typeof st !== 'object') {
-        return { daysWithFood: 0, mealItems: 0, weights: 0, measures: 0, burned: 0, customCatalog: 0, shopItems: 0, coffee: 0, hasProfile: false, totalRecords: 0, isEmpty: true };
+        return { daysWithFood: 0, mealItems: 0, weights: 0, measures: 0, burned: 0, steps: 0, customCatalog: 0, shopItems: 0, coffee: 0, hasProfile: false, totalRecords: 0, isEmpty: true };
       }
       let daysWithFood = 0;
       let mealItems = 0;
@@ -2618,14 +3191,15 @@
       const weights = Array.isArray(st.weights) ? st.weights.length : 0;
       const measures = Array.isArray(st.measures) ? st.measures.length : 0;
       const burned = Array.isArray(st.burned) ? st.burned.length : 0;
+      const steps = Array.isArray(st.steps) ? st.steps.filter(s => s && Number(s.steps) > 0).length : 0;
       const customCatalog = Array.isArray(st.customCatalog) ? st.customCatalog.length : 0;
       const shopItems = st.shopping && Array.isArray(st.shopping.items) ? st.shopping.items.length : 0;
       const coffee = Array.isArray(st.coffee) ? st.coffee.length : 0;
       const cfg = st.settings || {};
       const hasProfile = (Number(cfg.pesoObiettivo) > 0) || (Number(cfg.pesoAttuale) > 0) || (Number(cfg.calorieTarget) > 0);
-      const totalRecords = mealItems + weights + measures + burned + customCatalog + shopItems + coffee + (hasProfile ? 1 : 0);
+      const totalRecords = mealItems + weights + measures + burned + steps + customCatalog + shopItems + coffee + (hasProfile ? 1 : 0);
       return {
-        daysWithFood, mealItems, weights, measures, burned, customCatalog, shopItems, coffee, hasProfile,
+        daysWithFood, mealItems, weights, measures, burned, steps, customCatalog, shopItems, coffee, hasProfile,
         totalRecords,
         isEmpty: totalRecords === 0
       };
@@ -2638,6 +3212,7 @@
       if (sum.weights > 0) parts.push(`${sum.weights} pesate`);
       if (sum.measures > 0) parts.push(`${sum.measures} misure`);
       if (sum.burned > 0) parts.push(`${sum.burned} attività`);
+      if (sum.steps > 0) parts.push(`${sum.steps} gg passi`);
       if (sum.shopItems > 0) parts.push(`${sum.shopItems} spesa`);
       if (sum.coffee > 0) parts.push(`${sum.coffee} caffè`);
       if (sum.customCatalog > 0) parts.push(`${sum.customCatalog} cibi tuoi`);
@@ -2980,40 +3555,193 @@
       return Math.round(((Number(c) || 0) * 4) + ((Number(p) || 0) * 4) + ((Number(f) || 0) * 9));
     }
 
+    // Primo valore utilizzabile fra quelli passati, altrimenti undefined.
+    // Serve per i nutrienti facoltativi: "non dichiarato" non è "zero".
+    function optNum(...vals) {
+      for (const v of vals) {
+        if (v === undefined || v === null || v === '') continue;
+        const n = Number(v);
+        if (Number.isFinite(n) && n >= 0) return Math.round(n * 100) / 100;
+      }
+      return undefined;
+    }
+
+    // Nutrienti "di cui": sono sottoinsiemi di carboidrati e grassi, quindi non si sommano
+    // alle calorie. Il sale è a parte. `undefined` vuol dire "non lo sappiamo", diverso da 0:
+    // sul petto di pollo lo zucchero è davvero 0, ma i grassi saturi non lo sono.
+    const EXTRA_NUTRIENTS = [
+      { k: 'zuccheri', field: 'zuccheri100g', label: 'di cui zuccheri', unit: 'g', icon: 'cookie', color: 'text-amber-700' },
+      { k: 'saturi', field: 'saturi100g', label: 'di cui saturi', unit: 'g', icon: 'opacity', color: 'text-rose-700' },
+      { k: 'sale', field: 'sale100g', label: 'Sale', unit: 'g', icon: 'grain', color: 'text-sky-700' }
+    ];
+
     function calculateDayMacros(iso) {
       const log = state.days[iso];
-      let kcal = 0, carbo = 0, prot = 0, grassi = 0;
+      let kcal = 0, carbo = 0, prot = 0, grassi = 0, fibre = 0;
+      const extra = { zuccheri: 0, saturi: 0, sale: 0 };
+      const noti = { zuccheri: 0, saturi: 0, sale: 0 };   // quante voci portano davvero il dato
+      let nItems = 0;
       const byMeal = {};
 
       MEALS.forEach(m => {
-        byMeal[m.key] = { kcal: 0, carbo: 0, prot: 0, grassi: 0 };
+        byMeal[m.key] = { kcal: 0, carbo: 0, prot: 0, grassi: 0, fibre: 0 };
         const items = log && log[m.key] ? log[m.key] : [];
         items.forEach(it => {
           const ratio = (Number(it.grammi) || 0) / 100;
           const c = (Number(it.carbo100g) || 0) * ratio;
           const p = (Number(it.prot100g) || 0) * ratio;
           const f = (Number(it.grassi100g) || 0) * ratio;
+          // le fibre non entrano nel conteggio calorie: sono già dentro ai carboidrati dichiarati
+          const fib = (Number(it.fibre100g) || 0) * ratio;
           const k = it.kcal100g ? Math.round(it.kcal100g * ratio) : computeAtwaterKcal(c, p, f);
 
           kcal += k;
           carbo += c;
           prot += p;
           grassi += f;
+          fibre += fib;
+          nItems++;
+
+          EXTRA_NUTRIENTS.forEach(n => {
+            const v = it[n.field];
+            if (v === undefined || v === null || v === '') return;   // dato mancante: non lo invento
+            extra[n.k] += (Number(v) || 0) * ratio;
+            noti[n.k]++;
+          });
 
           byMeal[m.key].kcal += k;
           byMeal[m.key].carbo += c;
           byMeal[m.key].prot += p;
           byMeal[m.key].grassi += f;
+          byMeal[m.key].fibre += fib;
         });
       });
 
+      const r1 = (x) => Math.round(x * 10) / 10;
       return {
         kcal: Math.round(kcal),
-        carbo: Math.round(carbo * 10) / 10,
-        prot: Math.round(prot * 10) / 10,
-        grassi: Math.round(grassi * 10) / 10,
+        carbo: r1(carbo),
+        prot: r1(prot),
+        grassi: r1(grassi),
+        fibre: r1(fibre),
+        zuccheri: r1(extra.zuccheri),
+        saturi: r1(extra.saturi),
+        sale: Math.round(extra.sale * 100) / 100,
+        // copertura: 1 = tutte le voci del giorno portano quel dato
+        copertura: {
+          zuccheri: nItems ? noti.zuccheri / nItems : 0,
+          saturi: nItems ? noti.saturi / nItems : 0,
+          sale: nItems ? noti.sale / nItems : 0
+        },
+        nItems,
         byMeal
       };
+    }
+
+    // Obiettivo fibre: 14 g ogni 1.000 kcal (riferimento CREA/LARN), con un minimo di 25 g
+    const fibreTargetFor = (kcal) => (Number(kcal) > 0 ? Math.max(25, Math.round((Number(kcal) / 1000) * 14)) : 0);
+
+    // Gli alimenti salvati prima che le fibre esistessero non hanno il campo: lo riempiamo
+    // cercando il nome nel catalogo. Tocca solo le voci dove manca davvero (undefined),
+    // quindi gira una volta sola e non sovrascrive mai un valore già inserito, zero compreso.
+    // Il nome da solo non basta per decidere: il motore di ricerca aggancia
+    // "Latte di mandorla Alpro" ai "Biscotti Senza Latte e Uova" per via della parola "Latte".
+    // La prova che si tratta davvero dello stesso alimento sono i macro: se carboidrati,
+    // proteine e grassi combaciano, l'aggancio è buono; se no si scarta.
+    function macroCompatibili(o, cand) {
+      const vicino = (a, b) => {
+        a = Number(a) || 0; b = Number(b) || 0;
+        return Math.abs(a - b) <= Math.max(1, Math.max(a, b) * 0.15);
+      };
+      return vicino(o.carbo100g, cand.carbo100g)
+        && vicino(o.prot100g, cand.prot100g)
+        && vicino(o.grassi100g, cand.grassi100g);
+    }
+
+    const catalogoPerNome = new Map();
+    function candidatoCatalogo(nome) {
+      if (!nome) return null;
+      if (catalogoPerNome.has(nome)) return catalogoPerNome.get(nome);
+      const c = ITALIAN_FOOD_CATALOG.find(f => f.nome === nome) || matchFoodInCatalogByName(nome) || null;
+      catalogoPerNome.set(nome, c);
+      return c;
+    }
+
+    // Voce di catalogo affidabile per questo alimento: nome esatto, oppure somiglianza
+    // confermata dai macro. Null quando non siamo sicuri: meglio nessun dato che uno inventato.
+    function voceCatalogoPer(o) {
+      if (!o || !o.nome) return null;
+      const exact = ITALIAN_FOOD_CATALOG.find(f => f.nome === o.nome);
+      if (exact) return exact;
+      const cand = candidatoCatalogo(o.nome);
+      return (cand && macroCompatibili(o, cand)) ? cand : null;
+    }
+
+    // Le versioni 1 e 2 riempivano per sola somiglianza di nome e hanno scritto valori
+    // sbagliati. Li togliamo solo quando l'aggancio non regge al confronto dei macro
+    // E i valori presenti sono esattamente quelli che quella versione avrebbe scritto:
+    // così quelli inseriti a mano o arrivati da OpenFoodFacts restano dove sono.
+    function ripuliscoAggancioSbagliato(o) {
+      if (!o || !o.nome) return false;
+      if (ITALIAN_FOOD_CATALOG.some(f => f.nome === o.nome)) return false;
+      const cand = candidatoCatalogo(o.nome);
+      if (!cand || macroCompatibili(o, cand)) return false;    // aggancio buono: non si tocca
+      const uguale = (a, b) => (a === undefined && b === undefined) || Number(a) === Number(b);
+      if (uguale(o.fibre100g, Number(cand.fibre100g) || 0)
+        && uguale(o.zuccheri100g, cand.zuccheri100g)
+        && uguale(o.saturi100g, cand.saturi100g)
+        && uguale(o.sale100g, cand.sale100g)) {
+        delete o.fibre100g; delete o.zuccheri100g; delete o.saturi100g; delete o.sale100g;
+        return true;
+      }
+      return false;
+    }
+
+    // Alzare questo numero fa ripassare la migrazione su tutto l'archivio.
+    // Serve quando si aggiunge un nutriente nuovo: senza, le voci già toccate da una
+    // migrazione precedente verrebbero saltate e il campo nuovo resterebbe vuoto per sempre.
+    const NUTRIENTI_VERSIONE = 4;
+
+    function backfillNutrienti() {
+      if (!state) return 0;
+      if (state._nutrVer === NUTRIENTI_VERSIONE) return 0;
+
+      // chi arriva da una versione precedente alla 4 porta i valori agganciati per sola somiglianza
+      const vecchiaVersione = !(state._nutrVer >= 4);
+      let filled = 0, puliti = 0;
+      const fill = (o) => {
+        if (!o || !o.nome) return;
+        if (vecchiaVersione && ripuliscoAggancioSbagliato(o)) puliti++;
+        const hit = voceCatalogoPer(o);
+        if (!hit) return;                   // nessun aggancio affidabile: non inventiamo niente
+        const v = {
+          fibre100g: Number(hit.fibre100g) || 0,
+          zuccheri100g: hit.zuccheri100g,
+          saturi100g: hit.saturi100g,
+          sale100g: hit.sale100g
+        };
+        let changed = false;
+        // ogni campo si riempie per conto suo, solo se manca davvero:
+        // un valore già presente, zero compreso, non viene mai toccato
+        if (o.fibre100g === undefined) { o.fibre100g = v.fibre100g; changed = true; }
+        if (o.zuccheri100g === undefined && v.zuccheri100g !== undefined) { o.zuccheri100g = v.zuccheri100g; changed = true; }
+        if (o.saturi100g === undefined && v.saturi100g !== undefined) { o.saturi100g = v.saturi100g; changed = true; }
+        if (o.sale100g === undefined && v.sale100g !== undefined) { o.sale100g = v.sale100g; changed = true; }
+        if (changed) filled++;
+      };
+
+      (state.customCatalog || []).forEach(fill);
+      Object.keys(state.days || {}).forEach(iso => {
+        const day = state.days[iso];
+        if (!day) return;
+        MEALS.forEach(m => (day[m.key] || []).forEach(fill));
+      });
+
+      state._nutrVer = NUTRIENTI_VERSIONE;
+      // salvataggio locale silenzioso: non tocca il timestamp né il cloud, così la migrazione
+      // non può far sembrare questo dispositivo più recente di quello che è
+      saveAppState({ skipTimestamp: true, skipCloud: true });
+      return filled;
     }
 
     function renderDiaryView() {
@@ -3034,76 +3762,104 @@
       const targetP = calTarget > 0 ? Math.round((calTarget * ((cfg.protPct || 30) / 100)) / 4) : 0;
       const targetF = calTarget > 0 ? Math.round((calTarget * ((cfg.grassiPct || 25) / 100)) / 9) : 0;
 
-      document.getElementById('kpi-eaten-kcal').textContent = totals.kcal;
-      document.getElementById('kpi-target-kcal').textContent = calTarget;
       const eatenCompactEl = document.getElementById('kpi-eaten-kcal-compact');
       const targetCompactEl = document.getElementById('kpi-target-kcal-compact');
-      if (eatenCompactEl) eatenCompactEl.textContent = totals.kcal;
-      if (targetCompactEl) targetCompactEl.textContent = calTarget;
+      if (eatenCompactEl) eatenCompactEl.textContent = fmtGroupIt(totals.kcal);
+      if (targetCompactEl) targetCompactEl.textContent = calTarget > 0 ? fmtGroupIt(calTarget) : '--';
       applyDiaryHeroCollapseState();
 
-      const circumference = 326.73;
-      const ringEl = document.getElementById('ring-cal-progress');
-      const ringValEl = document.getElementById('ring-cal-value');
-      const ringLblEl = document.getElementById('ring-cal-label');
-      const ringPctEl = document.getElementById('ring-cal-pct');
+      // ---- Quanto resta ----
+      const overBy = calTarget > 0 ? totals.kcal - calTarget : 0;
+      const kcalPct = calTarget > 0 ? Math.round((totals.kcal / calTarget) * 100) : 0;
+      const kcalLblEl = document.getElementById('diary-kcal-label');
+      const kcalValEl = document.getElementById('diary-kcal-value');
+      const kcalPctEl = document.getElementById('diary-kcal-pct');
 
-      if (calTarget > 0) {
-        const diff = calTarget - totals.kcal;
-        const rawPct = Math.round((totals.kcal / calTarget) * 100);
-        const pct = Math.min(totals.kcal / calTarget, 1);
-        ringEl.style.strokeDashoffset = String(circumference - (pct * circumference));
-        if (diff >= 0) {
-          ringLblEl.textContent = 'Rimanenti';
-          ringValEl.textContent = diff;
-          ringEl.style.stroke = 'var(--m3-primary)';
-          if (ringPctEl) {
-            ringPctEl.textContent = `${rawPct}%`;
-            ringPctEl.className = 'm3-tabular text-[9.5px] font-extrabold text-m3-onPrimaryContainer bg-m3-primaryContainer px-1.5 py-0.5 rounded-full mt-1 leading-none';
-          }
-        } else {
-          ringLblEl.textContent = 'Oltre Target';
-          ringValEl.textContent = `+${Math.abs(diff)}`;
-          ringEl.style.stroke = '#E11D48';
-          if (ringPctEl) {
-            ringPctEl.textContent = `${rawPct}%`;
-            ringPctEl.className = 'm3-tabular text-[9.5px] font-extrabold text-rose-700 bg-rose-500/20 px-1.5 py-0.5 rounded-full mt-1 leading-none';
-          }
-        }
+      if (calTarget <= 0) {
+        kcalLblEl.textContent = 'Assunte oggi';
+        kcalValEl.textContent = fmtGroupIt(totals.kcal);
+        kcalValEl.className = 'text-[38px] font-extrabold leading-none tracking-tight text-m3-onSurface';
+        kcalPctEl.textContent = 'senza target';
+        kcalPctEl.className = 'm3-chip bg-m3-surfaceHigh text-m3-onSurfaceVariant';
+      } else if (overBy <= 0) {
+        kcalLblEl.textContent = 'Rimanenti';
+        kcalValEl.textContent = fmtGroupIt(-overBy);
+        kcalValEl.className = 'text-[38px] font-extrabold leading-none tracking-tight text-m3-primary';
+        kcalPctEl.textContent = `${kcalPct}% del target`;
+        kcalPctEl.className = 'm3-chip bg-m3-primaryContainer text-m3-onPrimaryContainer';
       } else {
-        ringEl.style.strokeDashoffset = String(circumference);
-        ringLblEl.textContent = 'Assunte';
-        ringValEl.textContent = totals.kcal;
-        if (ringPctEl) {
-          ringPctEl.textContent = 'kcal';
-          ringPctEl.className = 'm3-tabular text-[9.5px] font-extrabold text-m3-onSurfaceVariant bg-m3-surfaceHigh px-1.5 py-0.5 rounded-full mt-1 leading-none';
-        }
+        kcalLblEl.textContent = 'Oltre il target';
+        kcalValEl.textContent = `+${fmtGroupIt(overBy)}`;
+        kcalValEl.className = 'text-[38px] font-extrabold leading-none tracking-tight text-rose-600';
+        kcalPctEl.textContent = `${kcalPct}% del target`;
+        kcalPctEl.className = 'm3-chip bg-rose-500/20 text-rose-700';
+      }
+      document.getElementById('kpi-eaten-kcal').textContent = fmtGroupIt(totals.kcal);
+      document.getElementById('kpi-target-kcal').textContent = calTarget > 0 ? fmtGroupIt(calTarget) : '--';
+
+      // ---- Barra a segmenti: un tratto per pasto, il resto scoperto è quello che avanza ----
+      // oltre il target la barra si riempie tutta e mostra comunque le proporzioni fra i pasti
+      const barDen = calTarget > 0 ? Math.max(calTarget, totals.kcal) : (totals.kcal || 1);
+      const mealsEaten = MEALS.filter(m => totals.byMeal[m.key].kcal > 0);
+      document.getElementById('diary-meal-bar').innerHTML = mealsEaten.map((m, i) => {
+        const w = (totals.byMeal[m.key].kcal / barDen) * 100;
+        // un filo di sfondo fra un tratto e l'altro, altrimenti due pasti vicini sembrano uno
+        const sep = i < mealsEaten.length - 1 ? 'border-right:2px solid var(--m3-bg);' : '';
+        return `<div style="width:${w.toFixed(2)}%;background:${m.hex};${sep}" title="${m.label}"></div>`;
+      }).join('');
+
+      const legendEl = document.getElementById('diary-meal-legend');
+      legendEl.innerHTML = mealsEaten.map(m => `<span class="m3-chip bg-m3-surfaceLow">
+          <span class="w-2 h-2 rounded-full inline-block shrink-0" style="background:${m.hex}"></span>
+          <span>${m.short} ${fmtGroupIt(totals.byMeal[m.key].kcal)}</span>
+        </span>`).join('');
+      legendEl.classList.toggle('hidden', !mealsEaten.length);
+
+      // ---- Riga di sintesi: cosa manca e quanto resta ----
+      const msgEl = document.getElementById('diary-hero-msg');
+      const missing = MEALS.filter(m => totals.byMeal[m.key].kcal <= 0);
+      if (calTarget <= 0) {
+        msgEl.textContent = 'Imposta le calorie obiettivo nel Profilo per vedere quanto ti resta.';
+      } else if (overBy > 0) {
+        msgEl.textContent = `Hai superato il target di ${fmtGroupIt(overBy)} kcal.`;
+      } else if (!mealsEaten.length) {
+        msgEl.textContent = `Giornata ancora vuota: hai ${fmtGroupIt(calTarget)} kcal a disposizione.`;
+      } else if (missing.length) {
+        const names = missing.map(m => m.label.toLowerCase());
+        const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}` : names[0];
+        msgEl.textContent = `Restano ${fmtGroupIt(-overBy)} kcal per ${list}.`;
+      } else {
+        msgEl.textContent = `Tutti i pasti registrati, ti restano ${fmtGroupIt(-overBy)} kcal.`;
       }
 
-      document.getElementById('val-carbs-g').textContent = Math.round(totals.carbo);
-      document.getElementById('target-carbs-g').textContent = targetC;
-      const cPct = targetC > 0 ? Math.min(100, Math.round((totals.carbo / targetC) * 100)) : 0;
-      document.getElementById('bar-carbs-pct').textContent = `${cPct}%`;
-      document.getElementById('bar-carbs-fill').style.width = `${cPct}%`;
-
-      document.getElementById('val-prot-g').textContent = Math.round(totals.prot);
-      document.getElementById('target-prot-g').textContent = targetP;
-      const pPct = targetP > 0 ? Math.min(100, Math.round((totals.prot / targetP) * 100)) : 0;
-      document.getElementById('bar-prot-pct').textContent = `${pPct}%`;
-      document.getElementById('bar-prot-fill').style.width = `${pPct}%`;
-
-      document.getElementById('val-fat-g').textContent = Math.round(totals.grassi);
-      document.getElementById('target-fat-g').textContent = targetF;
-      const fPct = targetF > 0 ? Math.min(100, Math.round((totals.grassi / targetF) * 100)) : 0;
-      document.getElementById('bar-fat-pct').textContent = `${fPct}%`;
-      document.getElementById('bar-fat-fill').style.width = `${fPct}%`;
+      // ---- Macro: conta quanto manca, non la percentuale ----
+      // overIsBad = false per le fibre: superare l'obiettivo è un bene, non uno sgarro
+      const macro = (key, val, target, fillClass, overIsBad = true) => {
+        const pct = target > 0 ? Math.round((val / target) * 100) : 0;
+        const over = target > 0 && val > target;
+        document.getElementById(`val-${key}-g`).textContent = Math.round(val);
+        document.getElementById(`target-${key}-g`).textContent = target;
+        document.getElementById(`bar-${key}-pct`).textContent = target > 0 ? `${pct}%` : '--';
+        const bar = document.getElementById(`bar-${key}-fill`);
+        bar.style.width = `${target > 0 ? Math.min(100, pct) : 0}%`;
+        bar.className = 'm3-progress-fill ' + (over && overIsBad ? 'bg-rose-500' : fillClass);
+        const rest = document.getElementById(`rest-${key}-g`);
+        if (!(target > 0)) rest.textContent = 'target non impostato';
+        else if (over) rest.textContent = overIsBad ? `${Math.round(val - target)} g oltre` : 'obiettivo raggiunto';
+        else rest.textContent = `restano ${Math.round(target - val)} g`;
+        rest.className = 'm3-stat-s' + (over ? (overIsBad ? ' text-rose-700' : ' text-emerald-700') : '');
+      };
+      macro('carbs', totals.carbo, targetC, 'bg-amber-500');
+      macro('prot', totals.prot, targetP, 'bg-emerald-500');
+      macro('fat', totals.grassi, targetF, 'bg-rose-500');
+      macro('fib', totals.fibre, fibreTargetFor(calTarget), 'bg-lime-600', false);
 
       const wEntry = state.weights.find(w => w.date === selectedDate);
       const wPill = document.getElementById('diary-weight-pill');
       if (wEntry) {
-        wPill.textContent = `${wEntry.weight.toFixed(1)} kg registrati`;
+        wPill.textContent = `Peso di oggi: ${dec1(wEntry.weight)} kg`;
       } else if (state.settings.pesoAttuale > 0) {
-        wPill.textContent = `Ultimo: ${Number(state.settings.pesoAttuale).toFixed(1)} kg (tocca per oggi)`;
+        wPill.textContent = `Ultimo peso ${dec1(state.settings.pesoAttuale)} kg · tocca per registrare oggi`;
       } else {
         wPill.textContent = 'Tocca per registrare il peso';
       }
@@ -3141,19 +3897,24 @@
               const ic = Math.round((item.carbo100g || 0) * ratio * 10) / 10;
               const ip = Math.round((item.prot100g || 0) * ratio * 10) / 10;
               const ig = Math.round((item.grassi100g || 0) * ratio * 10) / 10;
+              const ifib = Math.round((item.fibre100g || 0) * ratio * 10) / 10;
 
               return `
                 <div class="p-3 rounded-2xl bg-m3-surfaceLow flex items-center justify-between gap-2">
                   <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1">
                       <p class="font-extrabold text-xs truncate">${escapeHtml(item.nome)}</p>
-                      ${item.seriesId ? `<span title="Alimento ripetuto nelle settimane di dieta" class="material-symbols-rounded text-[13px] text-m3-primary">event_repeat</span>` : ''}
+                      ${item.seriesId ? `<span title="Alimento ripetuto nelle settimane di dieta" class="material-symbols-rounded text-[13px] text-m3-primary shrink-0">event_repeat</span>` : ''}
+                      <button type="button" onclick="event.stopPropagation();openNutrientDetail('${m.key}','${item.id}')" aria-label="Valori nutrizionali di ${escapeHtml(item.nome)}" title="Valori nutrizionali" class="w-5 h-5 shrink-0 rounded-full bg-m3-surfaceHigh text-m3-onSurfaceVariant hover:text-m3-primary flex items-center justify-center active:scale-90 transition">
+                        <span class="material-symbols-rounded text-[13px]">info</span>
+                      </button>
                     </div>
                     <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10.5px] font-bold text-m3-onSurfaceVariant mt-0.5">
                       <span class="text-m3-onSurface font-extrabold">${ikcal} kcal</span>
                       <span class="text-amber-700">C: ${ic}g</span>
                       <span class="text-emerald-700">P: ${ip}g</span>
                       <span class="text-rose-700">G: ${ig}g</span>
+                      ${ifib >= 0.5 ? `<span class="text-lime-700">F: ${ifib}g</span>` : ''}
                     </div>
                   </div>
 
@@ -3185,7 +3946,7 @@
                 <div class="min-w-0 flex-1">
                   <h3 class="font-extrabold text-xs leading-tight">${m.label}${isCol && items.length ? ` <span class="text-m3-onSurfaceVariant font-bold">(${items.length})</span>` : ''}</h3>
                   <p class="text-[11px] font-bold text-m3-onSurfaceVariant">
-                    ${Math.round(mt.kcal)} kcal • C ${Math.round(mt.carbo)}g • P ${Math.round(mt.prot)}g • G ${Math.round(mt.grassi)}g
+                    ${Math.round(mt.kcal)} kcal • C ${Math.round(mt.carbo)}g • P ${Math.round(mt.prot)}g • G ${Math.round(mt.grassi)}g${mt.fibre >= 0.5 ? ` • F ${Math.round(mt.fibre)}g` : ''}
                   </p>
                 </div>
                 <span class="material-symbols-rounded text-m3-onSurfaceVariant text-xl shrink-0">${isCol ? 'expand_more' : 'expand_less'}</span>
@@ -3206,6 +3967,74 @@
           </article>
         `;
       }).join('');
+    }
+
+    // ---------- Scheda valori nutrizionali di un alimento ----------
+    function closeNutrientDetail() {
+      const m = document.getElementById('nutrient-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    function openNutrientDetail(mealKey, itemId) {
+      const log = state.days[selectedDate] || {};
+      const item = (log[mealKey] || []).find(i => i.id === itemId);
+      if (!item) return;
+
+      const g = Math.max(0, Number(item.grammi) || 0);
+      const ratio = g / 100;
+      const k100 = Number(item.kcal100g) || computeAtwaterKcal(item.carbo100g, item.prot100g, item.grassi100g);
+      const meal = MEALS.find(m => m.key === mealKey);
+
+      $t('nut-name').textContent = item.nome;
+      $t('nut-sub').textContent = `${fmtQty(g) || g + ' g'}${meal ? ' • ' + meal.label : ''}`;
+      $t('nut-kcal-portion').textContent = fmtGroupIt(k100 * ratio);
+      $t('nut-kcal-100').textContent = fmtGroupIt(k100);
+
+      // null = non dichiarato. Lo distinguiamo da 0, che è un valore vero.
+      const val = (v) => (v === undefined || v === null || v === '') ? null : Number(v);
+      const righe = [
+        { label: 'Carboidrati', v: val(item.carbo100g) ?? 0, icon: 'bakery_dining', col: 'text-amber-700' },
+        { label: 'di cui zuccheri', v: val(item.zuccheri100g), icon: 'cookie', col: 'text-amber-600', sub: true },
+        { label: 'Grassi', v: val(item.grassi100g) ?? 0, icon: 'water_drop', col: 'text-rose-700' },
+        { label: 'di cui saturi', v: val(item.saturi100g), icon: 'opacity', col: 'text-rose-600', sub: true },
+        { label: 'Proteine', v: val(item.prot100g) ?? 0, icon: 'egg_alt', col: 'text-emerald-700' },
+        { label: 'Fibre', v: val(item.fibre100g), icon: 'eco', col: 'text-lime-700' },
+        { label: 'Sale', v: val(item.sale100g), icon: 'grain', col: 'text-sky-700', dec: 2 }
+      ];
+
+      const num = (v, dec) => v === null ? '<span class="text-m3-onSurfaceVariant">--</span>' : `${dec1(v, dec || 1)} g`;
+      const head = `<div class="grid grid-cols-[1fr_auto_auto] gap-2 px-3 py-2 bg-m3-surfaceHigh text-[9.5px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">
+          <span>Nutriente</span><span class="text-right w-16">Porzione</span><span class="text-right w-14">100 g</span>
+        </div>`;
+      $t('nut-rows').innerHTML = head + righe.map((r, i) => `
+        <div class="grid grid-cols-[1fr_auto_auto] gap-2 px-3 py-2 items-center text-[11.5px] ${i % 2 ? 'bg-m3-surfaceLow/60' : ''}">
+          <span class="flex items-center gap-1.5 min-w-0 ${r.sub ? 'pl-3 font-bold text-m3-onSurfaceVariant' : 'font-extrabold'}">
+            <span class="material-symbols-rounded ${r.sub ? 'text-[13px]' : 'text-[15px] icon-filled'} ${r.col} shrink-0" aria-hidden="true">${r.icon}</span>
+            <span class="truncate">${r.label}</span>
+          </span>
+          <span class="m3-tabular text-right w-16 font-extrabold">${r.v === null ? num(null) : num(r.v * ratio, r.dec)}</span>
+          <span class="m3-tabular text-right w-14 font-bold text-m3-onSurfaceVariant">${num(r.v, r.dec)}</span>
+        </div>`).join('');
+
+      // controllo di coerenza: un sottoinsieme non può superare il totale che lo contiene
+      const incoerenze = [];
+      const zuc = val(item.zuccheri100g), sat = val(item.saturi100g);
+      if (zuc !== null && zuc > (val(item.carbo100g) ?? 0) + 0.05) incoerenze.push('gli zuccheri superano i carboidrati');
+      if (sat !== null && sat > (val(item.grassi100g) ?? 0) + 0.05) incoerenze.push('i grassi saturi superano i grassi totali');
+
+      const mancanti = righe.filter(r => r.v === null).map(r => r.label.replace('di cui ', '').toLowerCase());
+      const note = $t('nut-note');
+      if (incoerenze.length) {
+        note.textContent = `Attenzione: ${incoerenze.join(' e ')}. Il dato di questo alimento non torna, controllalo sull'etichetta.`;
+        note.className = 'text-[10.5px] font-bold text-rose-700 leading-snug';
+      } else {
+        note.textContent = mancanti.length
+          ? `Non disponibile: ${mancanti.join(', ')}. Questi valori non erano dichiarati quando l'alimento è stato salvato; puoi aggiungerli dai tuoi cibi.`
+          : 'Zuccheri e saturi sono già compresi in carboidrati e grassi: non si sommano alle calorie.';
+        note.className = 'text-[10.5px] font-semibold text-m3-onSurfaceVariant leading-snug';
+      }
+
+      document.getElementById('nutrient-modal').classList.remove('hidden');
     }
 
     // Grafico calorie espanso/ridotto: preferenza locale del dispositivo
@@ -3706,7 +4535,11 @@
             kcal100g: k100,
             carbo100g: catalogHit.carbo100g,
             prot100g: catalogHit.prot100g,
-            grassi100g: catalogHit.grassi100g
+            grassi100g: catalogHit.grassi100g,
+            fibre100g: catalogHit.fibre100g || 0,
+            zuccheri100g: catalogHit.zuccheri100g,
+            saturi100g: catalogHit.saturi100g,
+            sale100g: catalogHit.sale100g
           });
 
           groupCards.push(`
@@ -3775,7 +4608,11 @@
             kcal100g: k100,
             carbo100g: f.carbo100g,
             prot100g: f.prot100g,
-            grassi100g: f.grassi100g
+            grassi100g: f.grassi100g,
+            fibre100g: f.fibre100g || 0,
+            zuccheri100g: f.zuccheri100g,
+            saturi100g: f.saturi100g,
+            sale100g: f.sale100g
           });
 
           return `
@@ -3836,6 +4673,10 @@
                 entry.carbo100g = cand.carbo100g;
                 entry.prot100g = cand.prot100g;
                 entry.grassi100g = cand.grassi100g;
+                entry.fibre100g = cand.fibre100g || 0;
+                entry.zuccheri100g = cand.zuccheri100g;
+                entry.saturi100g = cand.saturi100g;
+                entry.sale100g = cand.sale100g;
                 count++;
               }
             });
@@ -3855,6 +4696,10 @@
           targetEntry.carbo100g = cand.carbo100g;
           targetEntry.prot100g = cand.prot100g;
           targetEntry.grassi100g = cand.grassi100g;
+          targetEntry.fibre100g = cand.fibre100g || 0;
+          targetEntry.zuccheri100g = cand.zuccheri100g;
+          targetEntry.saturi100g = cand.saturi100g;
+          targetEntry.sale100g = cand.sale100g;
         }
         saveAppState();
         closeSwapFoodModal();
@@ -4049,6 +4894,10 @@
               carbo100g: Number(it.carbo100g) || 0,
               prot100g: Number(it.prot100g) || 0,
               grassi100g: Number(it.grassi100g) || 0,
+              fibre100g: Number(it.fibre100g) || 0,
+              zuccheri100g: it.zuccheri100g,
+              saturi100g: it.saturi100g,
+              sale100g: it.sale100g,
               kcal100g: Number(it.kcal100g) || computeAtwaterKcal(it.carbo100g, it.prot100g, it.grassi100g),
               defG: g, portionDesc: `Ultima porzione (${g}g)`, source: 'Tuo',
               _uses: 1, _last: iso, _lastG: g
@@ -4475,6 +5324,10 @@
             const c100 = Math.round((Number(n.carbohydrates_100g ?? 0)) * 10) / 10;
             const p100 = Math.round((Number(n.proteins_100g ?? 0)) * 10) / 10;
             const f100 = Math.round((Number(n.fat_100g ?? 0)) * 10) / 10;
+            const fib100 = Math.round((Number(n.fiber_100g ?? 0)) * 10) / 10;
+            const sug100 = optNum(n.sugars_100g);
+            const sat100 = optNum(n['saturated-fat_100g']);
+            const salt100 = optNum(n.salt_100g, n.sodium_100g !== undefined ? Number(n.sodium_100g) * 2.5 : undefined);
             let rawKcal = Number(n['energy-kcal_100g'] ?? n['energy-kcal'] ?? 0);
             if (!rawKcal && n.energy_100g) rawKcal = Math.round(Number(n.energy_100g) / 4.184);
             const k100 = Math.round(rawKcal || computeAtwaterKcal(c100, p100, f100));
@@ -4495,6 +5348,10 @@
               carbo100g: c100,
               prot100g: p100,
               grassi100g: f100,
+              fibre100g: fib100,
+              zuccheri100g: sug100,
+              saturi100g: sat100,
+              sale100g: salt100,
               kcal100g: k100,
               defG: servingInfo.defG,
               portionDesc: servingInfo.portionDesc,
@@ -4707,6 +5564,10 @@
       const c100 = Number(foodObj.carbo100g) || 0;
       const p100 = Number(foodObj.prot100g) || 0;
       const f100 = Number(foodObj.grassi100g) || 0;
+      const fib100 = Number(foodObj.fibre100g) || 0;
+      const sug100 = optNum(foodObj.zuccheri100g);
+      const sat100 = optNum(foodObj.saturi100g);
+      const salt100 = optNum(foodObj.sale100g);
       const k100 = Number(foodObj.kcal100g) || computeAtwaterKcal(c100, p100, f100);
 
       let everyWeeks = 0;
@@ -4747,6 +5608,10 @@
             carbo100g: c100,
             prot100g: p100,
             grassi100g: f100,
+            fibre100g: fib100,
+            ...(sug100 !== undefined ? { zuccheri100g: sug100 } : {}),
+            ...(sat100 !== undefined ? { saturi100g: sat100 } : {}),
+            ...(salt100 !== undefined ? { sale100g: salt100 } : {}),
             seriesId
           });
           addedDaysCount++;
@@ -4841,6 +5706,10 @@
       const carbo100g = Number(document.getElementById('man-carbs').value) || 0;
       const prot100g = Number(document.getElementById('man-prot').value) || 0;
       const grassi100g = Number(document.getElementById('man-fat').value) || 0;
+      const fibre100g = Number((document.getElementById('man-fiber') || {}).value) || 0;
+      const zuccheri100g = optNum((document.getElementById('man-sugars') || {}).value);
+      const saturi100g = optNum((document.getElementById('man-sat') || {}).value);
+      const sale100g = optNum((document.getElementById('man-salt') || {}).value);
       const { kcal100 } = readManualKcal100();
 
       if (!nome) { showToast('Scrivi il nome dell\'alimento'); return; }
@@ -4856,6 +5725,10 @@
         carbo100g,
         prot100g,
         grassi100g,
+        fibre100g,
+        ...(zuccheri100g !== undefined ? { zuccheri100g } : {}),
+        ...(saturi100g !== undefined ? { saturi100g } : {}),
+        ...(sale100g !== undefined ? { sale100g } : {}),
         kcal100g: kcal100,
         kcalManuali: manualKcalMode === 'manual',
         defG: grammi,
@@ -5328,6 +6201,15 @@
       const f100 = Math.round((Number(
         n.fat_100g ?? n.fat_value ?? (n.fat_serving ? n.fat_serving * srvFactor : 0)
       ) || 0) * 10) / 10;
+      const fib100 = Math.round((Number(
+        n.fiber_100g ?? n.fiber_value ?? (n.fiber_serving ? n.fiber_serving * srvFactor : 0)
+      ) || 0) * 10) / 10;
+      const sug100 = optNum(n.sugars_100g, n.sugars_value, n.sugars_serving ? n.sugars_serving * srvFactor : undefined);
+      const sat100 = optNum(n['saturated-fat_100g'], n['saturated-fat_value'], n['saturated-fat_serving'] ? n['saturated-fat_serving'] * srvFactor : undefined);
+      const salt100 = optNum(
+        n.salt_100g, n.salt_value, n.salt_serving ? n.salt_serving * srvFactor : undefined,
+        n.sodium_100g !== undefined ? Number(n.sodium_100g) * 2.5 : undefined
+      );
 
       let rawKcal = Number(
         n['energy-kcal_100g'] ?? n['energy-kcal_value'] ?? n['energy-kcal'] ??
@@ -5362,6 +6244,10 @@
         carbo100g: c100,
         prot100g: p100,
         grassi100g: f100,
+        fibre100g: fib100,
+        zuccheri100g: sug100,
+        saturi100g: sat100,
+        sale100g: salt100,
         kcal100g: k100,
         defG: finalSrv.defG,
         portionDesc: finalSrv.portionDesc,
@@ -5428,6 +6314,7 @@
           best.carbo100g = alt.carbo100g;
           best.prot100g = alt.prot100g;
           best.grassi100g = alt.grassi100g;
+          if (!(best.fibre100g > 0) && alt.fibre100g > 0) best.fibre100g = alt.fibre100g;
           usedSources.add(alt.source);
         }
         if ((best.defG === 100 || !best.defG) && alt.defG && alt.defG !== 100) {
@@ -5552,6 +6439,7 @@
           merged.carbo100g = catHit.carbo100g;
           merged.prot100g = catHit.prot100g;
           merged.grassi100g = catHit.grassi100g;
+          if (!(merged.fibre100g > 0)) merged.fibre100g = catHit.fibre100g || 0;
           merged.kcal100g = catHit.kcal100g;
           if (!merged.defG || merged.defG === 100) {
             merged.defG = catHit.defG;
@@ -5851,20 +6739,57 @@
       }
       onWeightFormDateChange();
 
-      document.getElementById('w-kpi-start').textContent = startW > 0 ? `${startW.toFixed(1)} kg` : '--';
-      document.getElementById('w-kpi-current').textContent = curW > 0 ? `${curW.toFixed(1)} kg` : '--';
-      document.getElementById('w-kpi-target').textContent = goalW > 0 ? `${goalW.toFixed(1)} kg` : '--';
+      // Curva di tendenza: il numero grande è il peso smussato, non l'ultima pesata
+      const tSeries = buildTrendSeries(weights);
+      const tStats = trendStats(tSeries, TREND_WINDOW_DAYS);
+      const lastPoint = tSeries.length ? tSeries[tSeries.length - 1] : null;
+      const stale = lastPoint ? diffDays(lastPoint.date, todayISO) > TREND_STALE_DAYS : false;
+      const useTrend = usingTrendWeight(tSeries);
+      const shownW = useTrend ? Math.round(lastPoint.trend * 10) / 10 : curW;
+      const num = (v) => v.toFixed(1).replace('.', ',');
+
+      document.getElementById('w-kpi-label').textContent = useTrend ? 'Peso di tendenza' : 'Peso attuale';
+      document.getElementById('w-kpi-current').textContent = shownW > 0 ? num(shownW) : '--';
+      document.getElementById('w-kpi-unit').classList.toggle('hidden', !(shownW > 0));
+      document.getElementById('w-kpi-start').textContent = startW > 0 ? `${num(startW)} kg` : '--';
+      document.getElementById('w-kpi-target').textContent = goalW > 0 ? `${num(goalW)} kg` : '--';
+
+      const rawEl = document.getElementById('w-kpi-raw');
+      if (!lastPoint) {
+        rawEl.textContent = 'Nessuna pesata registrata';
+      } else if (useTrend) {
+        const gap = Math.round((lastPoint.raw - lastPoint.trend) * 10) / 10;
+        rawEl.textContent = `Ultima pesata ${num(lastPoint.raw)} kg del ${fmtDateShortIt(lastPoint.date)}`
+          + (Math.abs(gap) >= 0.3 ? ` · ${gap > 0 ? 'sopra' : 'sotto'} la tendenza di ${num(Math.abs(gap))} kg` : ' · in linea con la tendenza');
+      } else if (stale) {
+        rawEl.textContent = `Ultima pesata del ${fmtDateShortIt(lastPoint.date)}: pesati di nuovo per riattivare la tendenza`;
+      } else {
+        rawEl.textContent = `${tSeries.length === 1 ? 'Prima pesata' : `${tSeries.length} pesate`} · con 3 pesate compare il peso di tendenza`;
+      }
 
       const deltaEl = document.getElementById('w-kpi-delta');
-      if (curW > 0 && startW > 0) {
-        const diff = Math.round((curW - startW) * 10) / 10;
-        deltaEl.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg`;
-        deltaEl.className = diff < 0
-          ? 'text-sm font-extrabold text-emerald-600 mt-0.5'
-          : (diff > 0 ? 'text-sm font-extrabold text-amber-600 mt-0.5' : 'text-sm font-extrabold mt-0.5');
+      if (shownW > 0 && startW > 0) {
+        const diff = Math.round((shownW - startW) * 10) / 10;
+        deltaEl.textContent = `${diff > 0 ? '+' : ''}${num(diff)} kg da inizio`;
+        deltaEl.className = 'm3-chip ' + (diff < 0
+          ? 'bg-emerald-500/15 text-emerald-700'
+          : (diff > 0 ? 'bg-amber-500/20 text-amber-800' : 'bg-m3-surface/85 text-m3-onSurfaceVariant'));
       } else {
         deltaEl.textContent = '--';
-        deltaEl.className = 'text-sm font-extrabold mt-0.5';
+        deltaEl.className = 'm3-chip bg-m3-surface/85 text-m3-onSurfaceVariant';
+      }
+
+      const rateEl = document.getElementById('w-kpi-rate');
+      if (tStats) {
+        const wantsLoss = !(goalW > 0 && goalW > shownW);
+        const good = Math.abs(tStats.slopeWk) < 0.05 ? null : ((tStats.slopeWk < 0) === wantsLoss);
+        rateEl.textContent = `${signed(tStats.slopeWk, 2).replace('.', ',')} kg/sett`;
+        rateEl.className = 'm3-chip ' + (good === null
+          ? 'bg-m3-surface/85 text-m3-onSurfaceVariant'
+          : (good ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/20 text-amber-800'));
+      } else {
+        rateEl.textContent = 'ritmo in attesa';
+        rateEl.className = 'm3-chip bg-m3-surface/85 text-m3-onSurfaceVariant';
       }
 
       const remLabel = document.getElementById('w-remaining-label');
@@ -5872,14 +6797,14 @@
       const barEl = document.getElementById('w-progress-bar');
       const badgeEl = document.getElementById('w-progress-badge');
 
-      if (curW > 0 && goalW > 0) {
-        const remaining = Math.round(Math.abs(curW - goalW) * 10) / 10;
+      if (shownW > 0 && goalW > 0) {
+        const remaining = Math.round(Math.abs(shownW - goalW) * 10) / 10;
         const totalSpan = Math.abs(startW - goalW);
         let pct = 0;
         if (remaining < 0.15) {
           pct = 100;
         } else if (totalSpan > 0.1) {
-          const covered = (startW >= goalW) ? (startW - curW) : (curW - startW);
+          const covered = (startW >= goalW) ? (startW - shownW) : (shownW - startW);
           pct = Math.max(0, Math.min(100, Math.round((covered / totalSpan) * 100)));
         }
 
@@ -5888,15 +6813,18 @@
         if (remaining < 0.15) {
           remLabel.textContent = 'Obiettivo di peso raggiunto!';
           badgeEl.textContent = 'Completato';
+          badgeEl.className = 'm3-chip bg-emerald-600 text-white';
         } else {
-          remLabel.textContent = `Mancano ${remaining.toFixed(1)} kg al tuo obiettivo (${goalW.toFixed(1)} kg)`;
-          badgeEl.textContent = `-${remaining.toFixed(1)} kg al target`;
+          remLabel.textContent = `Mancano ${num(remaining)} kg alla meta (${num(goalW)} kg)`;
+          badgeEl.textContent = `${pct}% del percorso`;
+          badgeEl.className = 'm3-chip bg-m3-primary text-m3-onPrimary';
         }
       } else {
         remLabel.textContent = 'Imposta la meta nel Profilo per vedere i progressi';
         pctEl.textContent = '0%';
         barEl.style.width = '0%';
         badgeEl.textContent = 'Da impostare';
+        badgeEl.className = 'm3-chip bg-m3-surfaceHigh text-m3-onSurfaceVariant';
       }
 
       const countBadge = document.getElementById('weight-count-badge');
@@ -5914,7 +6842,7 @@
       const histSub = document.getElementById('weight-history-sub');
       if (histSub) {
         const last = weights[weights.length - 1];
-        histSub.textContent = last ? `Ultima: ${last.weight.toFixed(1)} kg del ${fmtDateShortIt(last.date)} • tocca per aprire` : 'Nessuna pesata ancora';
+        histSub.textContent = last ? `Ultima: ${dec1(last.weight)} kg del ${fmtDateShortIt(last.date)} • tocca per aprire` : 'Nessuna pesata ancora';
       }
 
       // Filter weights according to selected range (Settimana / Mese / 3 Mesi / Anno / Tutto)
@@ -5934,22 +6862,34 @@
           const periodDelta = filteredWeights.length > 1
             ? Math.round((filteredWeights[filteredWeights.length - 1].weight - filteredWeights[0].weight) * 10) / 10
             : 0;
-          const deltaTxt = filteredWeights.length > 1 ? ` • Variazione: ${periodDelta > 0 ? '+' : ''}${periodDelta.toFixed(1)} kg` : '';
+          const deltaTxt = filteredWeights.length > 1 ? ` • Variazione: ${signed(periodDelta, 1)} kg` : '';
           chartSub.textContent = `${rangeNames[weightChartRange]}: ${filteredWeights.length} ${filteredWeights.length === 1 ? 'pesata' : 'pesate'}${deltaTxt}`;
         } else {
           chartSub.textContent = `${rangeNames[weightChartRange]}: nessuna pesata nel periodo`;
         }
       }
 
-      // Grafico Material Design 3 con curva fluida, scrubbing interattivo e statistiche periodo
-      drawTrendChart('weight-chart-svg', [{
-        name: 'Peso', color: 'var(--m3-primary)', area: true, tap: 'editWeightEntry',
-        points: filteredWeights.map(w => ({ date: w.date, value: w.weight }))
-      }], {
+      // Grafico Material Design 3: pesate grezze + curva di tendenza smussata
+      const shownDates = new Set(filteredWeights.map(w => w.date));
+      const trendPoints = tSeries
+        .filter(p => shownDates.has(p.date))
+        .map(p => ({ date: p.date, value: Math.round(p.trend * 100) / 100 }));
+
+      drawTrendChart('weight-chart-svg', [
+        {
+          name: 'Peso', shortName: 'pesata', color: 'var(--m3-primary)', area: true, tap: 'editWeightEntry',
+          points: filteredWeights.map(w => ({ date: w.date, value: w.weight }))
+        },
+        ...(trendPoints.length >= 3 ? [{
+          name: 'Tendenza', shortName: 'tendenza', color: '#0E7490',
+          dash: '6,5', width: 2.5, noDots: true, noStats: true,
+          points: trendPoints
+        }] : [])
+      ], {
         decimals: 1,
         unit: 'kg',
         invertDeltaColor: true,
-        softRef: goalW > 0 ? { value: goalW, label: 'Target ' + goalW.toFixed(1) + ' kg', color: '#F59E0B' } : null,
+        softRef: goalW > 0 ? { value: goalW, label: 'Meta ' + goalW.toFixed(1) + ' kg', color: '#F59E0B' } : null,
         emptyText: 'Nessuna pesata in questo periodo'
       });
       const histEl = document.getElementById('weight-history-container');
@@ -6037,55 +6977,160 @@
     }
 
     function readBodyForm() {
+      const curW = Number($t('cfg-current-weight').value) || 0;
       return {
         sex: $t('calc-sex').value || 'm',
         age: Number($t('calc-age').value) || 30,
         height: Number($t('calc-height').value) || 175,
         act: Number($t('calc-act').value) || 1.375,
-        curW: Number($t('cfg-current-weight').value) || 0,
+        curW,
+        // peso smussato: la previsione parte da qui, così una pesata storta non sposta la data
+        simW: currentTrendWeight(curW) || curW,
         startW: Number($t('cfg-start-weight').value) || 0,
         goalW: Number($t('cfg-goal-weight').value) || 0
       };
     }
 
+    const simWeight = (b) => b.simW || b.curW || 0;
+
     // TDEE a un dato peso: auto = Mifflin x attività; manuale = valore inserito scalato col peso
     function tdeeAt(w, b, tdeeInput) {
-      const bmrNow = mifflinBmr(b.sex, b.curW || w, b.height, b.age);
+      const bmrNow = mifflinBmr(b.sex, simWeight(b) || w, b.height, b.age);
       const bmrW = mifflinBmr(b.sex, w, b.height, b.age);
       const anchor = tdeeOverride > 0 ? tdeeOverride : (tdeeManual && tdeeInput > 0 ? tdeeInput : 0);
       if (anchor > 0) return anchor * (bmrW / bmrNow);
       return bmrW * b.act;
     }
 
-    // Dati reali: pesate delle ultime 6 settimane + calorie registrate nel diario negli stessi giorni.
+    // ==================== PESO DI TENDENZA E RITMO REALE ====================
+    // Una singola pesata è rumorosa: acqua, sale, intestino e ormoni la spostano anche di
+    // 1-2 kg in un giorno senza che il grasso sia cambiato. Qui il peso viene smussato con
+    // una media mobile esponenziale e il ritmo viene misurato su quella curva, non sui
+    // numeri grezzi. È lo stesso principio del "trend weight" di Libra / Happy Scale.
+    const EWMA_TAU_DAYS = 10;        // memoria della media mobile (giorni)
+    const TREND_WINDOW_DAYS = 90;    // finestra massima per stimare il ritmo
+    const TREND_HALFLIFE_DAYS = 21;  // ogni 21 giorni una pesata pesa la metà
+    const TREND_STALE_DAYS = 21;     // oltre questo silenzio la tendenza non è più attendibile
+
+    function buildTrendSeries(weights) {
+      const ws = (weights || [])
+        .filter(w => w && w.date && Number(w.weight) > 0)
+        .map(w => ({ date: w.date, weight: Number(w.weight) }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (!ws.length) return [];
+      const out = [{ date: ws[0].date, raw: ws[0].weight, trend: ws[0].weight }];
+      for (let i = 1; i < ws.length; i++) {
+        const gap = Math.max(1, diffDays(ws[i - 1].date, ws[i].date));
+        const a = 1 - Math.exp(-gap / EWMA_TAU_DAYS);   // più tempo passa, più la nuova pesata conta
+        const prev = out[out.length - 1].trend;
+        out.push({ date: ws[i].date, raw: ws[i].weight, trend: prev + a * (ws[i].weight - prev) });
+      }
+      return out;
+    }
+
+    const trendSeries = () => buildTrendSeries(state.weights || []);
+
+    // Ritmo reale: regressione lineare pesata sulla curva di tendenza.
+    // Le pesate recenti contano di più, così la stima reagisce ai cambi di passo
+    // invece di restare ancorata a com'era la dieta due mesi fa.
+    function trendStats(series, windowDays) {
+      if (!series || series.length < 3) return null;
+      const lastDate = series[series.length - 1].date;
+      const from = addDays(lastDate, -((windowDays || TREND_WINDOW_DAYS) - 1));
+      const pts = series.filter(p => p.date >= from);
+      if (pts.length < 3) return null;
+      const span = diffDays(pts[0].date, lastDate);
+      if (span < 10) return null;
+
+      const n = pts.length;
+      const xs = pts.map(p => diffDays(pts[0].date, p.date));
+      const ys = pts.map(p => p.trend);
+      const raw = xs.map(x => Math.pow(0.5, (span - x) / TREND_HALFLIFE_DAYS));
+      const sw = raw.reduce((a, c) => a + c, 0) || 1;
+      const wts = raw.map(w => w * n / sw);           // normalizzati: sommano a n, come pesi unitari
+
+      const mx = xs.reduce((a, x, i) => a + x * wts[i], 0) / n;
+      const my = ys.reduce((a, y, i) => a + y * wts[i], 0) / n;
+      let sxx = 0, sxy = 0, syy = 0;
+      xs.forEach((x, i) => {
+        const dx = x - mx, dy = ys[i] - my;
+        sxx += wts[i] * dx * dx; sxy += wts[i] * dx * dy; syy += wts[i] * dy * dy;
+      });
+      if (sxx < 1e-9) return null;
+
+      const slope = sxy / sxx;                                                  // kg al giorno
+      const r2 = syy > 1e-9 ? Math.max(0, Math.min(1, (sxy * sxy) / (sxx * syy))) : 0;
+      let sse = 0;
+      xs.forEach((x, i) => { sse += wts[i] * Math.pow(ys[i] - (my + slope * (x - mx)), 2); });
+      const se = Math.sqrt(Math.max(0, sse / Math.max(1, n - 2)) / sxx);        // incertezza della pendenza
+
+      return {
+        slope, slopeWk: slope * 7, se, seWk: se * 7, r2, span, n,
+        from: pts[0].date, to: lastDate,
+        trendNow: ys[ys.length - 1]
+      };
+    }
+
+    // La tendenza vale solo con almeno 3 pesate e se l'ultima è recente:
+    // sotto quella soglia smussare due numeri non toglie rumore, lo inventa.
+    function usingTrendWeight(series) {
+      const s = series || trendSeries();
+      return s.length >= 3 && diffDays(s[s.length - 1].date, toISODate(new Date())) <= TREND_STALE_DAYS;
+    }
+
+    // Peso da cui parte la previsione: la tendenza se è utilizzabile, altrimenti l'ultima pesata.
+    function currentTrendWeight(fallback) {
+      const s = trendSeries();
+      if (!s.length) return Number(fallback) || 0;
+      if (!usingTrendWeight(s)) return s[s.length - 1].raw;
+      return Math.round(s[s.length - 1].trend * 10) / 10;
+    }
+
+    // Plateau: la tendenza è praticamente piatta da almeno tre settimane
+    function detectPlateau(st) {
+      if (!st || st.span < 21) return null;
+      if (Math.abs(st.slopeWk) >= 0.075) return null;
+      return { weeks: Math.round(st.span / 7), slopeWk: st.slopeWk };
+    }
+
+    // Dati reali: curva di tendenza delle pesate + calorie registrate nel diario nello stesso periodo.
     // Consumo reale = calorie medie mangiate - (variazione di peso al giorno x 7700).
-    // Il peso reale conta di più man mano che le pesate coprono più giorni (fino a 5 settimane).
+    // Conta sempre di più man mano che le pesate coprono più settimane, il diario è compilato
+    // e i punti stanno davvero su una retta (r²).
     function getRealData(b, formulaTdee) {
-      const today = toISODate(new Date());
-      const ws = (state.weights || []).filter(w => w.date >= addDays(today, -42) && w.date <= today)
-        .sort((x, y) => x.date.localeCompare(y.date));
-      if (ws.length < 3) return { reason: `Servono almeno 3 pesate nelle ultime 6 settimane (ne hai ${ws.length}).` };
-      const d0 = ws[0].date, span = diffDays(d0, ws[ws.length - 1].date);
-      if (span < 14) return { reason: `Le pesate devono coprire almeno 14 giorni (ora ${span}).` };
+      const series = trendSeries();
+      if (series.length < 3) return { reason: `Servono almeno 3 pesate (ne hai ${series.length}).` };
+      const st = trendStats(series, TREND_WINDOW_DAYS);
+      if (!st) return { reason: 'Le pesate devono coprire almeno 10 giorni per misurare il ritmo.' };
 
-      const xs = ws.map(w => diffDays(d0, w.date)), ys = ws.map(w => Number(w.weight));
-      const mx = xs.reduce((a, c) => a + c, 0) / xs.length, my = ys.reduce((a, c) => a + c, 0) / ys.length;
-      const den = xs.reduce((a, x) => a + (x - mx) ** 2, 0) || 1;
-      const slope = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / den;   // kg al giorno
-
+      const days = st.span + 1;
       let sum = 0, n = 0;
-      for (let i = 0; i < span; i++) {
-        const iso = addDays(d0, i);
+      for (let i = 0; i < days; i++) {
+        const iso = addDays(st.from, i);
         const m = state.days[iso] ? calculateDayMacros(iso) : null;
         if (m && m.kcal >= 600) { sum += m.kcal; n++; }
       }
-      if (n < span * 0.5) return { reason: `Nel diario ci sono calorie solo per ${n} giorni su ${span} del periodo delle pesate.` };
-      const avgIntake = (sum + (span - n) * formulaTdee) / span;   // giorni senza dati = come i consumi
-      const tdeeReal = Math.max(formulaTdee * 0.8, Math.min(formulaTdee * 1.25, avgIntake - slope * KCAL_PER_KG));
-      const alpha = Math.max(0, Math.min(1, (span - 7) / 28));
+      const coverage = n / days;
+      if (coverage < 0.4) {
+        return {
+          reason: `Nel diario ci sono calorie solo per ${n} giorni su ${days} del periodo delle pesate.`,
+          stats: st, slopeWk: st.slopeWk, seWk: st.seWk, span: st.span, nWeights: st.n
+        };
+      }
+
+      const avgIntake = (sum + (days - n) * formulaTdee) / days;   // giorni senza dati = come i consumi
+      const tdeeReal = Math.max(formulaTdee * 0.75, Math.min(formulaTdee * 1.3, avgIntake - st.slope * KCAL_PER_KG));
+
+      // quanto fidarsi del dato reale rispetto alla formula
+      const spanFactor = Math.max(0, Math.min(1, (st.span - 10) / 35));
+      const covFactor = Math.max(0, Math.min(1, (coverage - 0.4) / 0.45));
+      const alpha = Math.max(0, Math.min(0.9, spanFactor * (0.55 + 0.45 * covFactor) * (0.55 + 0.45 * st.r2)));
+
       return {
-        slopeWk: slope * 7, span, nWeights: ws.length, avgIntake: Math.round(avgIntake),
-        tdeeReal: Math.round(tdeeReal), alpha, tdeeUsed: formulaTdee * (1 - alpha) + tdeeReal * alpha
+        stats: st, slopeWk: st.slopeWk, seWk: st.seWk, r2: st.r2,
+        span: st.span, days, coverage, nWeights: st.n,
+        avgIntake: Math.round(avgIntake), tdeeReal: Math.round(tdeeReal), alpha,
+        tdeeUsed: formulaTdee * (1 - alpha) + tdeeReal * alpha
       };
     }
 
@@ -6118,8 +7163,8 @@
 
     // Simula giorno per giorno: il consumo scende col peso, quindi il ritmo rallenta
     function simulateGoal(b, intake, tdeeInput) {
-      const dir = b.goalW < b.curW ? -1 : 1;
-      let w = b.curW;
+      let w = simWeight(b);
+      const dir = b.goalW < w ? -1 : 1;
       const startBalance = intake - tdeeAt(w, b, tdeeInput);
       if (dir * startBalance <= 0) return { days: null, startBalance };
       for (let d = 1; d <= 1825; d++) {
@@ -6131,8 +7176,8 @@
 
     // Calorie medie giornaliere necessarie per arrivare alla meta entro N settimane (ricerca binaria sulla simulazione)
     function solveIntakeForWeeks(b, weeks, tdeeInput) {
-      const dir = b.goalW < b.curW ? -1 : 1;
-      const base = tdeeAt(b.curW, b, tdeeInput);
+      const dir = b.goalW < simWeight(b) ? -1 : 1;
+      const base = tdeeAt(simWeight(b), b, tdeeInput);
       let lo = dir < 0 ? 600 : base, hi = dir < 0 ? base : 6000;
       const ok = (x) => { const s = simulateGoal(b, x, tdeeInput); return !!s.days && s.days <= weeks * 7; };
       if (dir < 0) {
@@ -6149,7 +7194,32 @@
       const [y, m, d] = iso.split('-').map(Number);
       return new Date(y, m - 1, d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
     }
-    const signed = (n, dec = 0) => (n > 0 ? '+' : '') + n.toFixed(dec);
+
+    // Estremi della forbice: al giorno se vicini, al mese se lontani (la precisione al giorno sarebbe finta).
+    // I due estremi usano sempre lo stesso formato, altrimenti sembrano due cose diverse.
+    function fmtEtaShort(iso, useMonth) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return useMonth
+        ? dt.toLocaleDateString('it-IT', { month: 'short', year: 'numeric' })
+        : dt.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+    }
+
+    function etaConfidenceText(real, uncKcal) {
+      if (!real) return 'Stima basata sulla formula. Con almeno 3 pesate su 2-3 settimane e il diario compilato diventa molto più precisa.';
+      if (real.reason) {
+        // il ritmo può essere misurato anche senza diario: lì manca solo la calibrazione del consumo
+        return real.stats
+          ? `Il ritmo viene dalle tue ${real.stats.n} pesate, con un margine di circa ${Math.round(uncKcal)} kcal al giorno. Il consumo però è ancora quello della formula: ${real.reason.charAt(0).toLowerCase() + real.reason.slice(1)}`
+          : `Stima basata sulla formula. ${real.reason}`;
+      }
+      const q = real.r2 >= 0.7 ? 'regolare' : (real.r2 >= 0.4 ? 'abbastanza regolare' : 'altalenante');
+      return `Su ${real.nWeights} pesate in ${real.span} giorni, diario compilato al ${Math.round(real.coverage * 100)}%. Il tuo andamento è ${q}: il margine è di circa ${Math.round(uncKcal)} kcal al giorno.`;
+    }
+
+    // Numeri in italiano: virgola decimale
+    const dec1 = (n, d = 1) => Number(n).toFixed(d).replace('.', ',');
+    const signed = (n, dec = 0) => (n > 0 ? '+' : '') + n.toFixed(dec).replace('.', ',');
 
     // ==================== TARGET: schermata ====================
     function renderTargetsView() {
@@ -6221,6 +7291,7 @@
         const t = autoTdeeFor(readBodyForm());
         if (t > 0) $t('cfg-tdee-kcal').value = t;
       }
+      updateActivityEquivalents();   // peso, altezza ed età cambiano le equivalenze
       onTargetFormLiveChange();
     }
 
@@ -6329,7 +7400,7 @@
       const realEl = $t('t-real');
       if (!real) realEl.textContent = '';
       else if (real.reason) realEl.textContent = `Previsione basata sulla formula. ${real.reason} Con pesate regolari e diario compilato la previsione si calibra sul tuo andamento reale.`;
-      else realEl.textContent = `Dati reali (${real.nWeights} pesate in ${real.span} giorni): ${signed(real.slopeWk, 2)} kg a settimana, mangiando in media ${real.avgIntake} kcal nel diario → consumo reale stimato ${real.tdeeReal} kcal (formula: ${tdeeFormula}). Nella previsione conta per il ${Math.round(real.alpha * 100)}%${real.alpha < 1 ? ', aumenta con più settimane di pesate' : ''}.`;
+      else realEl.textContent = `Dati reali (${real.nWeights} pesate su ${real.span} giorni): la tendenza si muove di ${signed(real.slopeWk, 2)} kg a settimana e nel diario mangi in media ${real.avgIntake} kcal, quindi il consumo reale stimato è ${real.tdeeReal} kcal (la formula dice ${tdeeFormula}). Nella previsione il dato reale conta per il ${Math.round(real.alpha * 100)}%${real.alpha < 0.9 ? ', e cresce con più settimane di pesate e di diario' : ''}.`;
       $t('t-eat').textContent = intake > 0 ? `${Math.round(intake)}` : '--';
       $t('t-eat-sub').textContent = intakeSub;
 
@@ -6339,38 +7410,68 @@
 
       const icon = $t('t-eta-icon');
       const balance = intake - tdeeNow;
+      const simW = simWeight(b);
       if (tdeeNow > 0 && intake > 0) {
         const wk = (balance * 7) / KCAL_PER_KG;
         $t('t-rate').textContent = `${signed(wk, 2)}`;
         $t('t-rate-sub').textContent = `kg/sett (${signed(balance)} kcal/dì)`;
-        $t('t-explain').textContent = `Consumi circa ${tdeeNow} kcal e ne mangi circa ${Math.round(intake)}: ${balance < 0 ? `ogni giorno hai ${Math.abs(Math.round(balance))} kcal in meno` : `ogni giorno hai ${Math.round(balance)} kcal in più`}. ${KCAL_PER_KG.toLocaleString('it-IT')} kcal ≈ 1 kg di peso corporeo, quindi circa ${signed(wk, 2)} kg a settimana.`;
+        const measured = (real && !real.reason) ? ` Sulla bilancia stai andando a ${signed(real.slopeWk, 2)} kg a settimana.` : '';
+        $t('t-explain').textContent = `Consumi circa ${tdeeNow} kcal e ne mangi circa ${Math.round(intake)}: ${balance < 0 ? `ogni giorno hai ${Math.abs(Math.round(balance))} kcal in meno` : `ogni giorno hai ${Math.round(balance)} kcal in più`}. ${KCAL_PER_KG.toLocaleString('it-IT')} kcal ≈ 1 kg di peso corporeo, quindi circa ${signed(wk, 2)} kg a settimana.${measured}`;
         const floor = b.sex === 'f' ? 1200 : 1500;
         if (intake < floor) showWarn(`Media sotto ${floor} kcal al giorno: molto bassa. Confrontati con il tuo nutrizionista.`);
-        else if (b.curW > 0 && Math.abs(wk) > b.curW * 0.01) showWarn(`Ritmo di ${Math.abs(wk).toFixed(2)} kg a settimana: oltre l'1% del peso, troppo veloce per essere sostenibile.`);
+        else if (simW > 0 && Math.abs(wk) > simW * 0.01) showWarn(`Ritmo di ${Math.abs(wk).toFixed(2)} kg a settimana: oltre l'1% del peso, troppo veloce per essere sostenibile.`);
       } else {
         $t('t-rate').textContent = '--';
         $t('t-rate-sub').textContent = 'kg a settimana';
         $t('t-explain').textContent = 'Inserisci peso di oggi e calorie per vedere la previsione.';
       }
 
-      // data di arrivo
+      // data di arrivo, con forbice e nota di affidabilità
       const etaDate = $t('t-eta-date'), etaSub = $t('t-eta-sub');
-      if (b.curW <= 0 || b.goalW <= 0 || !(tdeeNow > 0) || !(intake > 0)) {
+      const rangeBox = $t('t-eta-range'), confBox = $t('t-confidence'), plateauBox = $t('t-plateau');
+      rangeBox.classList.add('hidden');
+      confBox.classList.add('hidden');
+      plateauBox.classList.add('hidden');
+
+      if (simW <= 0 || b.goalW <= 0 || !(tdeeNow > 0) || !(intake > 0)) {
         etaDate.textContent = 'Compila i dati sotto'; etaSub.textContent = 'Servono peso di oggi, meta e calorie'; icon.textContent = 'flag';
-      } else if (Math.abs(b.goalW - b.curW) < 0.15) {
-        etaDate.textContent = 'Meta raggiunta!'; etaSub.textContent = `Per restare a ${b.curW} kg mangia circa ${tdeeNow} kcal`; icon.textContent = 'verified';
+      } else if (Math.abs(b.goalW - simW) < 0.15) {
+        etaDate.textContent = 'Meta raggiunta!'; etaSub.textContent = `Per restare a ${dec1(simW)} kg mangia circa ${tdeeNow} kcal`; icon.textContent = 'verified';
       } else {
         const sim = simulateGoal(b, intake, tdeeInput);
         if (sim.days) {
-          const wks = (sim.days / 7).toFixed(1);
-          etaDate.textContent = fmtDateIt(addDays(toISODate(new Date()), sim.days));
-          etaSub.textContent = `Tra circa ${wks} settimane (${(sim.days / 30.4).toFixed(1)} mesi). Il ritmo rallenta man mano che il peso scende.`;
-          icon.textContent = b.goalW < b.curW ? 'trending_down' : 'trending_up';
+          const today = toISODate(new Date());
+          etaDate.textContent = fmtDateIt(addDays(today, sim.days));
+          etaSub.textContent = `Tra circa ${dec1(sim.days / 7)} settimane (${dec1(sim.days / 30.4)} mesi), partendo dal ${usingTrendWeight() ? 'peso di tendenza' : 'peso attuale'} ${dec1(simW)} kg. Il ritmo rallenta man mano che il peso scende.`;
+          icon.textContent = b.goalW < simW ? 'trending_down' : 'trending_up';
+
+          // la forbice nasce dall'incertezza del ritmo misurato, tradotta in kcal al giorno
+          const uncKcal = (real && real.seWk > 0)
+            ? Math.min(400, Math.max(60, real.seWk * KCAL_PER_KG / 7))
+            : Math.max(120, Math.abs(balance) * 0.25);
+          const dirSign = b.goalW < simW ? -1 : 1;
+          const fast = simulateGoal(b, intake + dirSign * uncKcal, tdeeInput);
+          const slow = simulateGoal(b, intake - dirSign * uncKcal, tdeeInput);
+          if (fast.days || slow.days) {
+            rangeBox.classList.remove('hidden');
+            const useMonth = Math.max(fast.days || 0, slow.days || 0, sim.days) > 120;
+            $t('t-eta-opt').textContent = fast.days ? fmtEtaShort(addDays(today, fast.days), useMonth) : '--';
+            $t('t-eta-pess').textContent = slow.days ? fmtEtaShort(addDays(today, slow.days), useMonth) : 'oltre 5 anni';
+          }
+          confBox.classList.remove('hidden');
+          $t('t-confidence-text').textContent = etaConfidenceText(real, uncKcal);
         } else {
           icon.textContent = 'warning';
-          etaDate.textContent = b.goalW < b.curW ? 'Con queste calorie non scendi' : 'Con queste calorie non sali';
-          etaSub.textContent = sim.tooLong ? 'Servirebbero più di 5 anni: aumenta il deficit' : (b.goalW < b.curW ? `Per dimagrire devi mangiare meno di ${tdeeNow} kcal` : `Per salire devi mangiare più di ${tdeeNow} kcal`);
+          etaDate.textContent = b.goalW < simW ? 'Con queste calorie non scendi' : 'Con queste calorie non sali';
+          etaSub.textContent = sim.tooLong ? 'Servirebbero più di 5 anni: aumenta il deficit' : (b.goalW < simW ? `Per dimagrire devi mangiare meno di ${tdeeNow} kcal` : `Per salire devi mangiare più di ${tdeeNow} kcal`);
         }
+      }
+
+      // plateau: la tendenza è piatta da settimane anche se la meta è ancora lontana
+      const plateau = detectPlateau(real && real.stats);
+      if (plateau && b.goalW > 0 && simW > 0 && Math.abs(b.goalW - simW) >= 0.5) {
+        plateauBox.classList.remove('hidden');
+        $t('t-plateau-text').textContent = `Il peso di tendenza è fermo da circa ${plateau.weeks} settimane (${signed(plateau.slopeWk, 2)} kg a settimana). Di solito vuol dire che stai mangiando quanto consumi: pesa il cibo per qualche giorno, controlla i condimenti o aggiungi movimento.`;
       }
 
       // riga di anteprima nel Profilo
@@ -6384,7 +7485,7 @@
       // quanto servirebbe per arrivare prima
       const fasterBox = $t('t-faster'), fasterList = $t('t-faster-list');
       let fasterRows = [];
-      if (b.curW > 0 && b.goalW > 0 && tdeeNow > 0 && intake > 0 && Math.abs(b.goalW - b.curW) >= 0.5) {
+      if (simW > 0 && b.goalW > 0 && tdeeNow > 0 && intake > 0 && Math.abs(b.goalW - simW) >= 0.5) {
         const curSim = simulateGoal(b, intake, tdeeInput);
         const floor = b.sex === 'f' ? 1200 : 1500;
         [12, 24, 36].forEach(wk => {
@@ -6509,6 +7610,9 @@
       const grassi100g = rawEntry.grassi100g !== undefined
         ? Number(rawEntry.grassi100g)
         : (catalogMatch ? catalogMatch.grassi100g : 5);
+      const fibre100g = rawEntry.fibre100g !== undefined
+        ? Number(rawEntry.fibre100g)
+        : ((catalogMatch && catalogMatch.fibre100g) || 0);
 
       const kcal100g = computeAtwaterKcal(carbo100g, prot100g, grassi100g);
 
@@ -6518,6 +7622,11 @@
         carbo100g,
         prot100g,
         grassi100g,
+        fibre100g,
+        ...(catalogMatch ? { zuccheri100g: catalogMatch.zuccheri100g, saturi100g: catalogMatch.saturi100g, sale100g: catalogMatch.sale100g } : {}),
+        ...(rawEntry.zuccheri100g !== undefined ? { zuccheri100g: Number(rawEntry.zuccheri100g) } : {}),
+        ...(rawEntry.saturi100g !== undefined ? { saturi100g: Number(rawEntry.saturi100g) } : {}),
+        ...(rawEntry.sale100g !== undefined ? { sale100g: Number(rawEntry.sale100g) } : {}),
         kcal100g
       };
     }
@@ -7101,6 +8210,34 @@
         const ic = btn.querySelector('.material-symbols-rounded');
         if (ic) ic.classList.toggle('icon-filled', on);
       });
+      updateActivityEquivalents();
+    }
+
+    // A cosa corrisponde ogni livello: passi al giorno oppure allenamenti a settimana.
+    // Sono due strade alternative per lo stesso livello, non due condizioni da soddisfare entrambe.
+    function updateActivityEquivalents() {
+      const note = document.getElementById('p-act-note');
+      const btns = document.querySelectorAll('.p-act-btn');
+      if (!btns.length) return;
+
+      const w = Number((document.getElementById('cfg-current-weight') || {}).value) || 0;
+      const kcal = sessionKcal(w);
+
+      btns.forEach(btn => {
+        const el = btn.querySelector('.p-act-eq');
+        if (!el) return;
+        const st = actStyleFor(btn.getAttribute('data-act'));
+        const second = !st.sess
+          ? 'nessun allenamento'
+          : (kcal > 0 ? `o ${st.sess} da ~${fmtGroupIt(kcal)} kcal` : `o ${st.sess} a settimana`);
+        el.innerHTML = `${st.steps} al giorno<br>${second}`;
+      });
+
+      if (note) {
+        note.textContent = kcal > 0
+          ? `Passi al giorno oppure allenamenti: basta una delle due strade. Le calorie per allenamento sono stimate su un'ora di attività intensa ai tuoi ${dec1(w)} kg.`
+          : 'Passi al giorno oppure allenamenti: basta una delle due strade. Inserisci il peso per vedere le calorie di un allenamento.';
+      }
     }
 
     function setProfileSex(v) {
@@ -7502,6 +8639,7 @@
       { k: 'weights', label: 'Pesate', icon: 'monitor_weight', color: 'bg-m3-primaryContainer text-m3-onPrimaryContainer' },
       { k: 'measures', label: 'Misure corporee', icon: 'straighten', color: 'bg-m3-tertiaryContainer text-m3-onTertiaryContainer' },
       { k: 'burned', label: 'Movimento (kcal)', icon: 'directions_run', color: 'bg-amber-500/20 text-amber-800' },
+      { k: 'steps', label: 'Passi', icon: 'directions_walk', color: 'bg-m3-primaryContainer text-m3-onPrimaryContainer' },
       { k: 'coffee', label: 'Caffè', icon: 'coffee', color: 'bg-amber-800/15 text-amber-900' },
       { k: 'days', label: 'Diario pasti', icon: 'restaurant', color: 'bg-m3-secondaryContainer text-m3-onSecondaryContainer' }
     ];
@@ -7575,6 +8713,12 @@
             if (k === 'measures') {
               const i = state.measures.findIndex(m => m.date === item.date);
               if (i >= 0) { state.measures[i] = { ...state.measures[i], ...item }; updated++; } else { state.measures.push({ ...item }); added++; }
+            } else if (k === 'steps') {
+              const n = Math.round(Number(item.steps));
+              if (!isFinite(n) || n <= 0) return;                    // un solo valore per giorno
+              const i = state.steps.findIndex(s => s.date === item.date);
+              if (i >= 0) { state.steps[i] = { ...state.steps[i], date: item.date, steps: n, note: item.note || '' }; updated++; }
+              else { state.steps.push({ date: item.date, steps: n, note: item.note || '' }); added++; }
             } else {
               const sig = (x) => k === 'coffee' ? `${x.date}_${x.time}_${x.type}` : `${x.date}_${x.kcal}_${x.note || ''}`;
               const exists = state[k].some(x => (item.id && x.id === item.id) || sig(x) === sig(item));
@@ -7613,6 +8757,10 @@
       if (!nome) return null;
       const n = (v) => { const x = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(x) && x >= 0 ? x : 0; };
       const c = n(raw.carbo100g ?? raw.carboidrati), p = n(raw.prot100g ?? raw.proteine), f = n(raw.grassi100g ?? raw.grassi);
+      const fib = n(raw.fibre100g ?? raw.fibre ?? raw.fiber);
+      const sug = optNum(raw.zuccheri100g ?? raw.zuccheri ?? raw.sugars);
+      const sat = optNum(raw.saturi100g ?? raw.grassiSaturi ?? raw.saturi);
+      const salt = optNum(raw.sale100g ?? raw.sale ?? raw.salt);
       const porzione = Math.max(1, Math.round(n(raw.porzione ?? raw.grammi ?? raw.defG) || 100));
       let kcal = n(raw.kcal100g ?? raw.kcal);
       if (!kcal && n(raw.kcalPorzione)) kcal = n(raw.kcalPorzione) * 100 / porzione;
@@ -7623,7 +8771,10 @@
         id: 'cust_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         ean: String(raw.ean || raw.barcode || '').replace(/\D/g, ''),
         nome,
-        carbo100g: c, prot100g: p, grassi100g: f,
+        carbo100g: c, prot100g: p, grassi100g: f, fibre100g: fib,
+        ...(sug !== undefined ? { zuccheri100g: sug } : {}),
+        ...(sat !== undefined ? { saturi100g: sat } : {}),
+        ...(salt !== undefined ? { sale100g: salt } : {}),
         kcal100g: Math.round(kcal),
         kcalManuali: manual,
         defG: porzione,
@@ -7673,6 +8824,8 @@
         cibi: list.map(f => ({
           nome: f.nome, ean: f.ean || undefined, kcal100g: f.kcal100g,
           carbo100g: f.carbo100g, prot100g: f.prot100g, grassi100g: f.grassi100g,
+          fibre100g: f.fibre100g || undefined,
+          zuccheri100g: f.zuccheri100g, saturi100g: f.saturi100g, sale100g: f.sale100g,
           porzione: f.defG, porzioneDesc: f.portionDesc, alias: f.aliases || undefined
         }))
       }, `pixeldiet_cibi_${toISODate(new Date())}.json`);
@@ -7954,6 +9107,7 @@
 
 
     function renderAll() {
+      backfillNutrienti();   // copre anche gli stati appena arrivati dal cloud o da un ripristino
       renderHeaderAndStrip();
       renderDiaryView();
       if (activeView === 'weight') { renderWeightView(); renderTargetsView(); renderProgressExtras(); }
@@ -8207,8 +9361,9 @@
     }
 
     // ==================== PROGRESSI: MISURE (COMPOSIZIONE / DIMENSIONI) E CALORIE CONSUMATE ====================
-    let progressTab = 'weight';                          // 'weight' | 'measures' | 'calories'
-    const trendRange = { measures: '30d', calories: '30d', coffee: '7d' };
+    let progressTab = 'weight';                          // 'weight' | 'measures' | 'calories' | 'steps'
+    const PROGRESS_TABS = ['weight', 'measures', 'calories', 'steps'];
+    const trendRange = { measures: '30d', calories: '30d', steps: '30d', coffee: '7d' };
     const RANGE_DAYS = { '7d': 7, '30d': 30, '90d': 90, '365d': 365 };
     let measureGroup = 'comp';                           // 'comp' = composizione corporea, 'dim' = dimensioni
     let measureMetric = 'fatPct';
@@ -8231,34 +9386,43 @@
     };
     const groupFields = (g) => MEASURE_FIELDS.filter(f => f.g === g);
 
-    // Stili di vita (stessi moltiplicatori del Profilo)
+    // Stili di vita (stessi moltiplicatori del Profilo).
+    // `steps` sono le fasce standard di passi giornalieri usate per classificare l'attività;
+    // non si ricavano dal moltiplicatore, perché quello include anche digestione e postura
+    // e convertirlo tutto in passi darebbe numeri irreali (40.000 passi al giorno).
     const ACT_STYLES = [
-      { k: 1.2, name: 'Poco', d: 'lavoro seduto, niente sport' },
-      { k: 1.375, name: 'Leggero', d: 'camminate o sport 1-3 volte' },
-      { k: 1.55, name: 'Medio', d: 'allenamento 3-5 volte' },
-      { k: 1.725, name: 'Alto', d: 'allenamento 6-7 volte' }
+      { k: 1.2, name: 'Poco', d: 'lavoro seduto, niente sport', steps: 'meno di 5.000 passi', sess: null },
+      { k: 1.375, name: 'Leggero', d: 'camminate o sport 1-3 volte', steps: '5.000-7.500 passi', sess: '1-3 allenamenti' },
+      { k: 1.55, name: 'Medio', d: 'allenamento 3-5 volte', steps: '7.500-10.000 passi', sess: '3-5 allenamenti' },
+      { k: 1.725, name: 'Alto', d: 'allenamento 6-7 volte', steps: 'oltre 12.500 passi', sess: '6-7 allenamenti' }
     ];
+
+    // Costo tipico di un'ora di allenamento moderato-intenso (circa 7 MET, 6 netti) al tuo peso
+    const sessionKcal = (kg) => Math.round(6 * (Number(kg) || 0));
+    const actStyleFor = (k) => ACT_STYLES.find(s => Math.abs(s.k - Number(k)) < 0.001) || ACT_STYLES[1];
 
     function ensureProgressState() {
       if (!Array.isArray(state.measures)) state.measures = [];
       if (!Array.isArray(state.burned)) state.burned = [];
+      if (!Array.isArray(state.steps)) state.steps = [];
       // compatibilità: le registrazioni vecchie non avevano un id (ora si possono aggiungere più volte al giorno)
       state.burned.forEach((b, i) => { if (!b.id) b.id = 'b_' + b.date.replace(/-/g, '') + '_' + i + '_' + Math.random().toString(36).slice(2, 5); });
     }
 
     function setProgressTab(tab) {
-      progressTab = tab;
+      progressTab = PROGRESS_TABS.includes(tab) ? tab : 'weight';
       renderProgressExtras();
     }
 
     function renderProgressExtras() {
-      ['weight', 'measures', 'calories'].forEach(t => {
+      PROGRESS_TABS.forEach(t => {
         const on = t === progressTab;
         $t('wp-' + t).classList.toggle('hidden', !on);
-        $t('ptab-' + t).className = 'py-2 rounded-full text-xs font-extrabold transition ' + (on ? 'bg-m3-primary text-m3-onPrimary shadow' : 'text-m3-onSurfaceVariant');
+        $t('ptab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
       });
       if (progressTab === 'measures') renderMeasuresView();
       if (progressTab === 'calories') renderCaloriesView();
+      if (progressTab === 'steps') renderStepsView();
     }
 
     function setTrendRange(tracker, key) {
@@ -8371,8 +9535,14 @@
       const dt = new Date(y, m - 1, d);
       return `${M3_WEEKDAYS_SHORT[dt.getDay()]} ${d} ${M3_MONTHS_SHORT[m - 1]} ${y}`;
     }
+    // toLocaleString non raggruppa i numeri a 4 cifre: sullo stesso asse si leggerebbe "5000" accanto a "10.000"
+    function fmtGroupIt(n) {
+      const v = Math.round(n);
+      return (v < 0 ? '-' : '') + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
     function fmtChartNum(val, dec) {
-      if (dec === 0) return Math.round(val).toLocaleString('it-IT');
+      if (dec === 0) return fmtGroupIt(val);
       return val.toFixed(dec).replace('.', ',');
     }
 
@@ -8465,17 +9635,17 @@
           const av = vs.reduce((a, b) => a + b, 0) / vs.length;
           const u = unit ? ` ${unit}` : '';
           statsEl.innerHTML = `
-            <div class="px-2.5 py-2 rounded-2xl bg-m3-surfaceLow text-center">
-              <span class="block text-[9.5px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">Minimo</span>
-              <span class="m3-tabular block text-xs font-extrabold mt-0.5">${fmtChartNum(mn, dec)}${u}</span>
+            <div class="m3-stat text-center">
+              <span class="m3-stat-k">Minimo</span>
+              <p class="m3-stat-v text-[13px]">${fmtChartNum(mn, dec)}${u}</p>
             </div>
-            <div class="px-2.5 py-2 rounded-2xl bg-m3-surfaceLow text-center">
-              <span class="block text-[9.5px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">Media</span>
-              <span class="m3-tabular block text-xs font-extrabold text-m3-primary mt-0.5">${fmtChartNum(av, dec)}${u}</span>
+            <div class="m3-stat text-center">
+              <span class="m3-stat-k">Media</span>
+              <p class="m3-stat-v text-[13px] text-m3-primary">${fmtChartNum(av, dec)}${u}</p>
             </div>
-            <div class="px-2.5 py-2 rounded-2xl bg-m3-surfaceLow text-center">
-              <span class="block text-[9.5px] font-extrabold uppercase tracking-wider text-m3-onSurfaceVariant">Massimo</span>
-              <span class="m3-tabular block text-xs font-extrabold mt-0.5">${fmtChartNum(mx, dec)}${u}</span>
+            <div class="m3-stat text-center">
+              <span class="m3-stat-k">Massimo</span>
+              <p class="m3-stat-v text-[13px]">${fmtChartNum(mx, dec)}${u}</p>
             </div>`;
         }
       }
@@ -8642,7 +9812,7 @@
       for (let v = minV; v <= maxV + step * 0.01 && tickCount < 8; v += step, tickCount++) {
         const gy = yFor(v);
         const isBase = Math.abs(v - minV) < step * 0.05;
-        const lbl = step >= 1 ? Math.round(v).toLocaleString('it-IT') : v.toFixed(1).replace('.', ',');
+        const lbl = step >= 1 ? fmtGroupIt(v) : v.toFixed(1).replace('.', ',');
         out += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="var(--m3-outline)" stroke-opacity="${isBase ? '0.26' : '0.15'}" ${isBase ? '' : 'stroke-dasharray="3,4"'} />
           <text x="${padL - 8}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" fill="var(--m3-on-surface-variant)" style="font-size:10.5px;font-weight:700">${lbl}</text>`;
       }
@@ -8698,11 +9868,11 @@
           out += `<path d="${areaPath}" fill="url(#${gradId})" />`;
         }
         if (pts.length > 1) {
-          out += `<path d="${linePath}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
+          out += `<path d="${linePath}" fill="none" stroke="${s.color}" stroke-width="${s.width || 3}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} stroke-linecap="round" stroke-linejoin="round" />`;
         }
 
         // Punti discreti solo se non troppo fitti (altrimenti linea pulita stile Pixel Health; il punto attivo è sempre evidenziato)
-        const showDots = pts.length <= 24;
+        const showDots = !s.noDots && pts.length <= 24;
         const dotR = pts.length <= 10 ? 4 : 3;
         if (showDots) {
           pts.forEach(p => {
@@ -8934,12 +10104,22 @@
           // meglio se scendono (grasso, vita, fianchi, coscia), meglio se sale (massa magra); braccio e petto: neutro
           const neutral = f.k === 'arm' || f.k === 'chest';
           const good = f.k === 'leanKg' ? delta > 0 : delta < 0;
-          const dcol = delta === null || delta === 0 || neutral ? 'text-m3-onSurfaceVariant' : (good ? 'text-emerald-600' : 'text-amber-600');
+          const dchip = delta === null || delta === 0 || neutral
+            ? 'bg-m3-surfaceHigh text-m3-onSurfaceVariant'
+            : (good ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/20 text-amber-800');
           const on = f.k === measureMetric;
-          return `<button type="button" onclick="setMeasureMetric('${f.k}')" class="p-3 rounded-2xl text-left transition active:scale-[0.98] border-2 ${on ? 'bg-m3-primaryContainer border-m3-primary' : 'bg-m3-surfaceLow border-transparent'}">
-            <span class="block text-[10px] font-extrabold uppercase tracking-wide text-m3-onSurfaceVariant">${f.label}</span>
-            <span class="block text-xl font-extrabold leading-tight mt-0.5">${last[f.k]}<span class="text-xs font-bold text-m3-onSurfaceVariant"> ${f.unit}</span></span>
-            <span class="block text-[10px] font-bold ${dcol}">${delta === null ? 'prima misura' : (delta === 0 ? 'invariato' : `${delta > 0 ? '+' : ''}${delta} ${f.unit} dall'ultima`)}</span>
+          const it = (v) => String(v).replace('.', ',');
+          const total = p.length > 1 ? Math.round((last[f.k] - p[0][f.k]) * 10) / 10 : null;
+          return `<button type="button" onclick="setMeasureMetric('${f.k}')" class="p-3 rounded-[20px] text-left transition active:scale-[0.98] border-2 min-w-0 ${on ? 'bg-m3-primaryContainer border-m3-primary' : 'bg-m3-surfaceLow border-transparent'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="m3-stat-k truncate">${f.label}</span>
+              ${on ? '<span class="material-symbols-rounded text-sm text-m3-primary shrink-0">show_chart</span>' : ''}
+            </div>
+            <p class="m3-tabular text-xl font-extrabold leading-tight mt-0.5">${it(last[f.k])}<span class="text-xs font-bold text-m3-onSurfaceVariant"> ${f.unit}</span></p>
+            <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+              <span class="m3-chip ${dchip}">${delta === null ? 'prima misura' : (delta === 0 ? 'invariato' : `${delta > 0 ? '+' : ''}${it(delta)} ${f.unit}`)}</span>
+              ${total !== null && total !== 0 ? `<span class="text-[9px] font-bold text-m3-onSurfaceVariant whitespace-nowrap">tot ${total > 0 ? '+' : ''}${it(total)}</span>` : ''}
+            </div>
           </button>`;
         }).join('');
         $t('ms-summary-sub').textContent = `Ultimo aggiornamento: ${fmtDateShortIt(list[list.length - 1].date)} • tocca per il grafico`;
@@ -8991,7 +10171,8 @@
     }
 
     // ---------- CALORIE CONSUMATE (più registrazioni al giorno) ----------
-    const burnedOn = (iso) => state.burned.filter(b => b.date === iso);
+    // tolleranti verso gli archivi vecchi, dove `burned` può non esistere ancora
+    const burnedOn = (iso) => (state.burned || []).filter(b => b.date === iso);
     const burnedSum = (iso) => burnedOn(iso).reduce((a, b) => a + (Number(b.kcal) || 0), 0);
 
     function setBurnedQuickDate(offset) {
@@ -9019,10 +10200,12 @@
       state.burned.push({ id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), date, kcal, note });
       state.burned.sort((a, b) => a.date.localeCompare(b.date));
       saveAppState();
-      const before = movementLevelFor(date, burnedSum(date) - kcal);
+      // il livello di movimento tiene conto anche dei passi (vince il valore più alto, non la somma)
+      const stepsKc = stepsKcalOn(date);
+      const before = movementLevelFor(date, Math.max(burnedSum(date) - kcal, stepsKc));
       $t('cal-form-kcal').value = ''; $t('cal-form-note').value = '';
       renderProgressExtras();
-      const after = movementLevelFor(date, burnedSum(date));
+      const after = movementLevelFor(date, Math.max(burnedSum(date), stepsKc));
       showToast(after.idx > before.idx && after.idx >= 0
         ? `+${kcal} kcal aggiunte: oggi sei al livello ${ACT_STYLES[after.idx].name}!`
         : `+${kcal} kcal aggiunte (${fmtDateShortIt(date)}): totale ${burnedSum(date)} kcal`);
@@ -9066,6 +10249,277 @@
       saveAppState();
       renderCaloriesView();
       showToast('Registrazione eliminata');
+    }
+
+    // ==================== PASSI (UN VALORE AL GIORNO) ====================
+    const STEPS_GOAL_DEFAULT = 8000;
+    const STEPS_MAX = 200000;
+    const stepsGoal = () => Math.max(1000, Math.round(Number(state.settings.passiObiettivo) || STEPS_GOAL_DEFAULT));
+    const stepsEntry = (iso) => (state.steps || []).find(s => s.date === iso) || null;
+    const stepsOn = (iso) => { const e = stepsEntry(iso); return e ? Math.max(0, Number(e.steps) || 0) : 0; };
+
+    // Migliaia sempre separate: toLocaleString non raggruppa i numeri a 4 cifre, ma "8.500" si legge meglio di "8500"
+    const fmtSteps = (n) => String(Math.round(Math.abs(Number(n) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+    // Camminata ≈ 3,3 MET a cadenza normale (circa 100 passi al minuto, 6.000 passi all'ora).
+    // Il "movimento" di questa app è il consumo OLTRE al metabolismo basale,
+    // quindi contano i 2,3 MET netti: kcal = 2,3 × peso(kg) × ore di cammino.
+    function stepsKcal(steps, kg) {
+      const w = Number(kg) || 0;
+      const n = Number(steps) || 0;
+      if (!(n > 0) || !(w > 0)) return 0;
+      return Math.round(2.3 * w * (n / 6000));
+    }
+    const stepsKcalOn = (iso) => stepsKcal(stepsOn(iso), weightOnOrBefore(iso));
+
+    // Lunghezza del passo stimata dall'altezza (circa il 41,5% della statura)
+    const stepLengthCm = () => (Number(state.settings.altezza) || 175) * 0.415;
+    const stepsKm = (steps) => ((Number(steps) || 0) * stepLengthCm()) / 100000;
+    const km1 = (v) => v.toFixed(1).replace('.', ',');
+
+    // Giorni consecutivi in cui l'obiettivo è stato raggiunto (oggi non conta finché non lo raggiungi)
+    function stepsStreak() {
+      const goal = stepsGoal();
+      const today = toISODate(new Date());
+      let d = stepsOn(today) >= goal ? today : addDays(today, -1);
+      let n = 0;
+      while (stepsOn(d) >= goal && n < 3650) { n++; d = addDays(d, -1); }
+      return n;
+    }
+
+    function setStepsQuickDate(offset) {
+      $t('st-form-date').value = addDays(toISODate(new Date()), offset);
+      onStepsDateChange(true);
+    }
+
+    function onStepsDateChange(force) {
+      const d = $t('st-form-date').value;
+      const valEl = $t('st-form-val'), noteEl = $t('st-form-note');
+      const cur = d ? stepsOn(d) : 0;
+      const entry = d ? stepsEntry(d) : null;
+      // non sovrascrivo quello che l'utente sta scrivendo
+      if (force || document.activeElement !== valEl) valEl.value = cur > 0 ? cur : '';
+      if (force || document.activeElement !== noteEl) noteEl.value = entry && entry.note ? entry.note : '';
+
+      const today = toISODate(new Date());
+      const label = d ? (d === today ? 'oggi' : fmtDateShortIt(d)) : '';
+      $t('st-form-hint').textContent = !d ? 'Scegli la data'
+        : (cur > 0 ? `Per ${label} ci sono ${fmtSteps(cur)} passi: salvando li sostituisci` : `Nessun passo registrato per ${label}`);
+      $t('st-submit-label').textContent = cur > 0 ? 'Aggiorna passi' : 'Salva passi';
+      $t('st-form-badge').textContent = label ? (d === today ? 'Oggi' : fmtDateShortIt(d)) : '--';
+      renderStepsHero();
+    }
+
+    function stepStepsField(delta) {
+      const el = $t('st-form-val');
+      const base = Math.max(0, Math.round(Number(el.value)) || 0);
+      el.value = Math.max(0, Math.min(STEPS_MAX, base + delta));
+    }
+    function setStepsField(v) { $t('st-form-val').value = v; }
+
+    function handleSaveSteps(e) {
+      e.preventDefault();
+      ensureProgressState();
+      const date = $t('st-form-date').value;
+      const n = Math.round(Number($t('st-form-val').value));
+      const note = $t('st-form-note').value.trim();
+      if (!date) { showToast('Scegli la data'); return; }
+      if (!isFinite(n) || n < 0) { showToast('Inserisci quanti passi hai fatto'); return; }
+      if (n > STEPS_MAX) { showToast(`Massimo ${fmtSteps(STEPS_MAX)} passi: controlla il valore`); return; }
+
+      const i = state.steps.findIndex(s => s.date === date);
+      if (n === 0) {
+        if (i >= 0) state.steps.splice(i, 1);
+      } else if (i >= 0) {
+        state.steps[i] = { ...state.steps[i], date, steps: n, note };
+      } else {
+        state.steps.push({ date, steps: n, note });
+      }
+      state.steps.sort((a, b) => a.date.localeCompare(b.date));
+      saveAppState();
+      renderProgressExtras();
+
+      const goal = stepsGoal();
+      if (n === 0) showToast(`Passi rimossi (${fmtDateShortIt(date)})`);
+      else if (n >= goal) {
+        const streak = stepsStreak();
+        showToast(streak > 1 ? `${fmtSteps(n)} passi: obiettivo per ${streak} giorni di fila!` : `${fmtSteps(n)} passi: obiettivo raggiunto!`);
+      } else showToast(`${fmtSteps(n)} passi salvati (${fmtDateShortIt(date)})`);
+    }
+
+    function removeStepsEntry(iso) {
+      const e = stepsEntry(iso);
+      if (!e || !confirm(`Eliminare i ${fmtSteps(e.steps)} passi del ${fmtDateShortIt(iso)}?`)) return;
+      state.steps = state.steps.filter(s => s.date !== iso);
+      saveAppState();
+      renderProgressExtras();
+      showToast('Passi eliminati');
+    }
+
+    // Dal grafico, dalla settimana o dallo storico: porta quel giorno nel modulo di registrazione
+    function pickStepsDay(iso) {
+      if (progressTab !== 'steps') { progressTab = 'steps'; renderProgressExtras(); }
+      const dateEl = $t('st-form-date');
+      if (!dateEl) return;
+      dateEl.value = iso;
+      onStepsDateChange(true);
+      const sec = dateEl.closest('section');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function openStepsGoal() {
+      const cur = stepsGoal();
+      const v = prompt('Obiettivo di passi al giorno (tra 1.000 e 100.000)', String(cur));
+      if (v === null) return;
+      const n = Math.round(Number(String(v).replace(/[.\s]/g, '').replace(',', '.')));
+      if (!isFinite(n) || n < 1000 || n > 100000) { showToast('Inserisci un obiettivo tra 1.000 e 100.000'); return; }
+      state.settings.passiObiettivo = n;
+      saveAppState();
+      renderProgressExtras();
+      showToast(`Obiettivo: ${fmtSteps(n)} passi al giorno`);
+    }
+
+    function renderStepsHero() {
+      const today = toISODate(new Date());
+      const dateEl = $t('st-form-date');
+      const sel = (dateEl && dateEl.value) || today;
+      const n = stepsOn(sel);
+      const goal = stepsGoal();
+      const ratio = Math.min(1, n / goal);
+      const C = 326.73;
+
+      const ring = $t('st-ring');
+      ring.style.strokeDashoffset = String(C - C * ratio);
+      ring.setAttribute('stroke', n >= goal ? '#059669' : 'var(--m3-primary)');
+      $t('st-ring-val').textContent = fmtSteps(n);
+      $t('st-ring-pct').textContent = `${Math.round(n / goal * 100)}%`;
+      $t('st-goal-chip').textContent = fmtSteps(goal);
+      $t('st-hero-sub').textContent = sel === today ? 'Oggi' : fmtDateShortIt(sel);
+
+      const kc = stepsKcal(n, weightOnOrBefore(sel));
+      $t('st-kcal').innerHTML = `${fmt0(kc)} <span class="text-[11px]">kcal</span>`;
+      $t('st-km').innerHTML = `${km1(stepsKm(n))} <span class="text-[11px]">km</span>`;
+      $t('st-km-sub').textContent = `passo di circa ${Math.round(stepLengthCm())} cm`;
+
+      const streak = stepsStreak();
+      if (n <= 0) {
+        $t('st-hero-msg').textContent = 'Nessun passo registrato per questo giorno: il bilancio calorie userà la stima del Profilo.';
+      } else {
+        const manual = burnedSum(sel);
+        const head = n >= goal
+          ? `Obiettivo raggiunto${streak > 1 ? `, ${streak} giorni di fila` : ''}.`
+          : `Mancano ${fmtSteps(goal - n)} passi all'obiettivo, circa ${km1(stepsKm(goal - n))} km.`;
+        const tail = kc >= manual
+          ? ` Nel bilancio calorie contano queste ${fmt0(kc)} kcal, al posto della stima del Profilo.`
+          : ` Nel bilancio contano le attività registrate a mano (${fmt0(manual)} kcal), più alte di queste ${fmt0(kc)}.`;
+        $t('st-hero-msg').textContent = head + tail;
+      }
+    }
+
+    function renderStepsWeek() {
+      const today = toISODate(new Date());
+      const goal = stepsGoal();
+      const DOW = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = addDays(today, -i);
+        const [y, m, dd] = d.split('-').map(Number);
+        days.push({ d, n: stepsOn(d), dow: new Date(y, m - 1, dd).getDay() });
+      }
+      const max = Math.max(goal, ...days.map(x => x.n), 1);
+
+      $t('st-week').innerHTML = days.map(x => {
+        const h = Math.round(x.n / max * 100);
+        const hit = x.n >= goal;
+        const short = x.n >= 1000 ? `${(x.n / 1000).toFixed(1).replace('.', ',')}k` : (x.n || '–');
+        return `<button type="button" onclick="pickStepsDay('${x.d}')" class="m3-week-bar" aria-label="${fmtDateShortIt(x.d)}: ${fmtSteps(x.n)} passi">
+            <span class="text-[9px] font-extrabold m3-tabular ${x.n ? 'text-m3-onSurface' : 'text-m3-onSurfaceVariant'}">${short}</span>
+            <span class="track"><span class="fill ${hit ? 'bg-emerald-500' : 'bg-m3-primary'}" style="height:${x.n ? Math.max(6, h) : 0}%;opacity:${hit ? 1 : 0.75}"></span></span>
+            <span class="text-[9.5px] font-extrabold ${x.d === today ? 'text-m3-primary' : 'text-m3-onSurfaceVariant'}">${DOW[x.dow]}</span>
+          </button>`;
+      }).join('');
+
+      const logged = days.filter(x => x.n > 0);
+      const tot = days.reduce((a, x) => a + x.n, 0);
+      const avg = logged.length ? Math.round(tot / logged.length) : 0;
+      const hits = days.filter(x => x.n >= goal).length;
+      const streak = stepsStreak();
+
+      $t('st-week-sub').textContent = logged.length
+        ? `${logged.length} ${logged.length === 1 ? 'giorno registrato' : 'giorni registrati'} su 7`
+        : 'Nessun giorno registrato questa settimana';
+      $t('st-week-badge').textContent = streak > 0 ? `${streak} ${streak === 1 ? 'giorno' : 'giorni'} di fila` : 'Serie da avviare';
+
+      $t('st-week-stats').innerHTML = `
+        <div class="m3-stat"><span class="m3-stat-k">Media</span><p class="m3-stat-v">${fmtSteps(avg)}</p><span class="m3-stat-s">passi al giorno</span></div>
+        <div class="m3-stat"><span class="m3-stat-k">Totale</span><p class="m3-stat-v">${km1(stepsKm(tot))}</p><span class="m3-stat-s">km in 7 giorni</span></div>
+        <div class="m3-stat"><span class="m3-stat-k">Obiettivo</span><p class="m3-stat-v ${hits >= 4 ? 'text-emerald-600' : ''}">${hits}<span class="text-[11px] font-bold text-m3-onSurfaceVariant">/7</span></p><span class="m3-stat-s">giorni centrati</span></div>`;
+    }
+
+    function renderStepsChart() {
+      $t('st-ranges').innerHTML = rangeButtonsHtml('steps');
+      const all = (state.steps || [])
+        .filter(s => Number(s.steps) > 0)
+        .map(s => ({ date: s.date, value: Number(s.steps) }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const pts = filterByRange(all, trendRange.steps);
+      const goal = stepsGoal();
+
+      drawTrendChart('st-chart-svg', [{
+        name: 'Passi', shortName: 'passi', type: 'bar', color: 'var(--m3-primary)',
+        tap: 'pickStepsDay', points: pts
+      }], {
+        decimals: 0,
+        minSpan: 2000,
+        softRef: { value: goal, label: `Obiettivo ${fmtSteps(goal)}`, color: '#F59E0B' },
+        emptyText: 'Nessun passo registrato nel periodo',
+        tapLabel: 'Modifica', tapIcon: 'edit'
+      });
+
+      if (!pts.length) { $t('st-chart-sub').textContent = 'Registra i passi per vedere l\'andamento'; return; }
+      const tot = pts.reduce((a, p) => a + p.value, 0);
+      const avg = Math.round(tot / pts.length);
+      $t('st-chart-sub').textContent = `${pts.length} ${pts.length === 1 ? 'giorno' : 'giorni'} nel periodo · media ${fmtSteps(avg)} passi · ${km1(stepsKm(tot))} km in tutto`;
+    }
+
+    function renderStepsHistory() {
+      const list = [...(state.steps || [])].filter(s => Number(s.steps) > 0).sort((a, b) => b.date.localeCompare(a.date));
+      $t('st-count').textContent = String(list.length);
+      const box = $t('st-history');
+      if (!list.length) {
+        box.innerHTML = `<p class="text-xs text-m3-onSurfaceVariant text-center py-4">Quando registri i passi, ogni giorno compare qui con distanza e calorie.</p>`;
+        return;
+      }
+      const goal = stepsGoal();
+      box.innerHTML = list.map(s => {
+        const n = Number(s.steps);
+        const kc = stepsKcal(n, weightOnOrBefore(s.date));
+        const hit = n >= goal;
+        return `<div class="p-3 rounded-2xl bg-m3-surfaceLow flex items-center justify-between gap-2">
+            <button type="button" onclick="pickStepsDay('${s.date}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+              <span class="px-2.5 py-1.5 rounded-xl font-extrabold text-xs shrink-0 whitespace-nowrap m3-tabular ${hit ? 'bg-emerald-500/15 text-emerald-700' : 'bg-m3-secondaryContainer text-m3-onSecondaryContainer'}">${fmtSteps(n)}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold truncate">${fmtDateShortIt(s.date)}${hit ? ' · obiettivo' : ''}</p>
+                <p class="text-[10px] font-bold text-m3-onSurfaceVariant truncate">${km1(stepsKm(n))} km · ${fmt0(kc)} kcal${s.note ? ' · ' + escapeHtml(s.note) : ''}</p>
+              </div>
+            </button>
+            <button type="button" onclick="removeStepsEntry('${s.date}')" class="w-8 h-8 rounded-full bg-m3-surfaceHigh/70 text-m3-onSurfaceVariant hover:text-rose-600 flex items-center justify-center shrink-0 active:scale-90 transition" aria-label="Elimina passi">
+              <span class="material-symbols-rounded text-base">delete</span>
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function renderStepsView() {
+      ensureProgressState();
+      const today = toISODate(new Date());
+      const dateEl = $t('st-form-date');
+      dateEl.max = today;
+      if (!dateEl.value) dateEl.value = today;
+      onStepsDateChange();
+      renderStepsWeek();
+      renderStepsChart();
+      renderStepsHistory();
     }
 
     function setActivityStyle(mult) {
@@ -9118,6 +10572,7 @@
         return `<button type="button" onclick="setActivityStyle(${st.k})" class="w-full text-left p-2.5 rounded-2xl flex items-center justify-between gap-2 transition active:scale-[0.99] ${on ? 'bg-m3-primary text-m3-onPrimary shadow' : 'bg-m3-surfaceLow hover:bg-m3-surfaceHigh'}">
           <div class="min-w-0">
             <p class="text-xs font-extrabold">${st.name} <span class="font-bold opacity-80">· ${st.d}</span></p>
+            <p class="text-[10px] font-bold opacity-80">${st.steps} al giorno${st.sess ? `, oppure ${st.sess}` : ''}</p>
             <p class="text-[10px] font-bold opacity-80">Consumo totale ${tdee} kcal${on ? ' • scelto nel Profilo' : ''}</p>
           </div>
           <div class="text-right shrink-0">
@@ -9167,11 +10622,15 @@
     let calScope = 'week';
     let calAnchor = null; // data di riferimento del periodo
 
+    // Movimento del giorno. Fra attività registrate a mano e passi vince il valore più alto,
+    // senza sommarli: la stessa camminata sarebbe altrimenti contata due volte.
+    // Se per quel giorno non c'è nessun dato, si ricade sulla stima dello stile di vita del Profilo.
     function burnedForDay(iso, b) {
-      const entries = burnedOn(iso);
-      const est = !entries.length;
-      const move = est ? b.curExtra : burnedSum(iso);
-      return { rest: b.bmr, move, total: b.bmr + move, est };
+      const manual = burnedSum(iso);
+      const fromSteps = stepsKcalOn(iso);
+      const est = manual <= 0 && fromSteps <= 0;
+      const move = est ? b.curExtra : Math.max(manual, fromSteps);
+      return { rest: b.bmr, move, total: b.bmr + move, est, manual, fromSteps, bySteps: !est && fromSteps >= manual };
     }
 
     function calPeriod() {
@@ -9383,19 +10842,31 @@
       $t('cal-today-badge').textContent = d === today ? 'Oggi' : fmtDateShortIt(d);
       const b = calorieBase();
       if (!b) { box.innerHTML = ''; return; }
-      const move = burnedSum(d);
+      const manual = burnedSum(d);
+      const fromSteps = stepsKcalOn(d);
+      const move = Math.max(manual, fromSteps);
       let idx = -1;
       b.extras.forEach((x, i) => { if (move >= x) idx = i; });
       const next = idx + 1 < ACT_STYLES.length ? idx + 1 : -1;
       const nextThr = next >= 0 ? b.extras[next] : 0;
       const pct = next >= 0 ? Math.min(100, Math.round(move / Math.max(1, nextThr) * 100)) : 100;
+
+      let source = '';
+      if (manual > 0 && fromSteps > 0) {
+        source = fromSteps >= manual
+          ? ` Contano i passi (${fmtSteps(stepsOn(d))} → ${fmt0(fromSteps)} kcal), più delle attività registrate a mano (${fmt0(manual)} kcal). Si prende il valore più alto, non la somma.`
+          : ` Contano le attività registrate a mano (${fmt0(manual)} kcal), più dei passi (${fmtSteps(stepsOn(d))} → ${fmt0(fromSteps)} kcal). Si prende il valore più alto, non la somma.`;
+      } else if (fromSteps > 0) {
+        source = ` Vengono dai passi registrati: ${fmtSteps(stepsOn(d))}.`;
+      }
+
       box.innerHTML = `<div class="p-3 rounded-2xl bg-m3-surfaceLow space-y-1.5">
           <div class="flex items-center justify-between text-[11px] font-extrabold">
             <span>Movimento: <span class="m3-tabular">${fmt0(move)}</span> kcal</span>
             <span class="text-m3-primary">${idx >= 0 ? `Livello ${ACT_STYLES[idx].name}` : 'Sotto "Poco"'}</span>
           </div>
-          <div class="m3-progress-track h-2 bg-m3-bg"><div class="m3-progress-fill bg-amber-500" style="width:${pct}%"></div></div>
-          <p class="text-[10px] font-bold text-m3-onSurfaceVariant leading-snug">${next >= 0 ? `Ancora ${fmt0(nextThr - move)} kcal per il livello ${ACT_STYLES[next].name}.` : 'Livello massimo raggiunto.'}
+          <div class="m3-progress-track h-2 bg-m3-bg"><div class="m3-progress-fill ${fromSteps >= manual && fromSteps > 0 ? 'bg-m3-primary' : 'bg-amber-500'}" style="width:${pct}%"></div></div>
+          <p class="text-[10px] font-bold text-m3-onSurfaceVariant leading-snug">${next >= 0 ? `Ancora ${fmt0(nextThr - move)} kcal per il livello ${ACT_STYLES[next].name}.` : 'Livello massimo raggiunto.'}${source}
           ${move === 0 ? ` Se non registri nulla, il bilancio usa la stima del Profilo (+${fmt0(b.curExtra)} kcal).` : ''}</p>
         </div>`;
     }
@@ -9508,6 +10979,43 @@
       renderAll();
     };
   </script>
+
+  <!-- ==================== MODALE: VALORI NUTRIZIONALI DI UN ALIMENTO ==================== -->
+  <div id="nutrient-modal" class="hidden fixed inset-0 z-[9998] bg-black/50 flex items-end sm:items-center justify-center" onclick="if(event.target===this)closeNutrientDetail()">
+    <div class="w-full max-w-[480px] bg-m3-surface text-m3-onSurface rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-m3-primaryContainer text-m3-onPrimaryContainer flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded icon-filled text-[22px]">nutrition</span>
+          </div>
+          <div class="min-w-0">
+            <h3 id="nut-name" class="font-extrabold text-sm leading-tight">--</h3>
+            <p id="nut-sub" class="text-[11px] font-bold text-m3-onSurfaceVariant truncate">--</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeNutrientDetail()" aria-label="Chiudi" class="w-8 h-8 rounded-full bg-m3-surfaceHigh flex items-center justify-center shrink-0 active:scale-90 transition">
+          <span class="material-symbols-rounded text-lg">close</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div class="m3-stat text-center">
+          <span class="m3-stat-k">Nella porzione</span>
+          <p id="nut-kcal-portion" class="m3-stat-v text-m3-primary">--</p>
+          <span class="m3-stat-s">kcal</span>
+        </div>
+        <div class="m3-stat text-center">
+          <span class="m3-stat-k">Per 100 g</span>
+          <p id="nut-kcal-100" class="m3-stat-v">--</p>
+          <span class="m3-stat-s">kcal</span>
+        </div>
+      </div>
+
+      <div id="nut-rows" class="rounded-[20px] border border-m3-outline/15 overflow-hidden"></div>
+
+      <p id="nut-note" class="text-[10.5px] font-semibold text-m3-onSurfaceVariant leading-snug"></p>
+    </div>
+  </div>
 
   <!-- ==================== MODALE: AGGIUNGI / AGGIORNA PESATA ==================== -->
   <div id="weight-modal" class="hidden fixed inset-0 z-[9998] bg-black/50 flex items-end sm:items-center justify-center" onclick="if(event.target===this)closeWeightModal()">
@@ -9759,6 +11267,12 @@
         });
         out.burned = mergedBurned.sort((a, b) => a.date.localeCompare(b.date));
 
+        // 5-bis. Passi: un valore al giorno, a parità di data vince lo stato più recente
+        const stMap = new Map();
+        (secondary.steps || []).forEach(s => { if (s && s.date && Number(s.steps) > 0) stMap.set(s.date, { ...s }); });
+        (primary.steps || []).forEach(s => { if (s && s.date && Number(s.steps) > 0) stMap.set(s.date, { ...s }); });
+        out.steps = [...stMap.values()].sort((a, b) => a.date.localeCompare(b.date));
+
         // 6. Catalogo personale
         const cSeen = new Set();
         const mergedCat = [];
@@ -9799,6 +11313,9 @@
           return true;
         }).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
 
+        // l'unione mescola voci di due archivi che possono essere a versioni diverse:
+        // tolgo il marcatore così la migrazione dei nutrienti ripassa su tutto
+        delete out._nutrVer;
         out._ts = Date.now();
         return out;
       }
