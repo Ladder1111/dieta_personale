@@ -6,15 +6,18 @@
   <title>PixelDiet • Material You Diet & Macro Tracker</title>
   <!-- PWA / icone (Aggiungi a Home da iOS e Android) -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" id="meta-theme-light" content="#F2F2F7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" id="meta-theme-dark" content="#0E0F12" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" id="meta-theme" content="#F2F2F7">
+  <meta name="color-scheme" id="meta-color-scheme" content="light dark">
   <script>
     // tema scelto nel Profilo, applicato prima di disegnare la pagina (niente lampo bianco)
+    // e colore della barra di stato del telefono coerente con il tema effettivo
     (function () {
-      try {
-        var t = localStorage.getItem('pixeldiet_theme');
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
+      var t = 'auto';
+      try { t = localStorage.getItem('pixeldiet_theme') || 'auto'; } catch (e) {}
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      var dark = t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.getElementById('meta-theme').setAttribute('content', dark ? '#0E0F12' : '#F2F2F7');
+      document.getElementById('meta-color-scheme').setAttribute('content', t === 'auto' ? 'light dark' : t);
     })();
   </script>
   <meta name="mobile-web-app-capable" content="yes">
@@ -912,7 +915,8 @@
     /* ===================== v10: nav, modali, barra calorie, azioni ===================== */
     /* Barra di navigazione: capsula flottante molto arrotondata */
     nav.ui-nav {
-      bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+      /* appena sopra la barretta "home" di iPhone/Android (non 12px + tutta l'area sicura) */
+      bottom: max(10px, calc(env(safe-area-inset-bottom) - 16px)) !important;
       width: calc(100% - 24px) !important; max-width: 456px !important;
       border-radius: 36px !important;
       padding: 8px 6px !important;
@@ -985,7 +989,7 @@
 
     /* i colori tonali seguono il colore del pannello (es. pesata = viola) */
     .x-modal, .ui-sheet { --a-cont: color-mix(in srgb, var(--a) 16%, var(--x-mixw)); --a-on-cont: color-mix(in srgb, var(--a) 70%, var(--x-mixk)); }
-    #pixel-snackbar { bottom: calc(100px + env(safe-area-inset-bottom)) !important; border-radius: 16px !important; }
+    #pixel-snackbar { bottom: calc(92px + max(10px, calc(env(safe-area-inset-bottom) - 16px))) !important; border-radius: 16px !important; }
     /* macro: etichetta compatta con icona */
     .x-macro-k { font-size: 12px !important; gap: 5px !important; white-space: nowrap; }
     .x-macro-ic { width: 20px; height: 20px; border-radius: 7px; }
@@ -1324,6 +1328,13 @@
     /* passaggio morbido fra chiaro e scuro */
     html.x-theme-anim, html.x-theme-anim * { transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease !important; }
     #theme-picker > button { min-height: 40px; }
+    /* tema forzato: anche controlli nativi e barre del browser seguono la scelta */
+    html[data-theme="light"] { color-scheme: light; }
+    html[data-theme="dark"] { color-scheme: dark; }
+    /* sfondo dietro la barra di stato e nel "rimbalzo" dello scorrimento: stesso colore del tema */
+    html { background: #F2F2F7 !important; }
+    html[data-theme="dark"] { background: #0E0F12 !important; }
+    @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #0E0F12 !important; } }
   </style>
 </head>
 <body data-view="diary" data-ptab="weight" class="min-h-screen flex justify-center">
@@ -11533,12 +11544,11 @@
       const t = getThemePref();
       const root = document.documentElement;
       if (t === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
-      const ml = document.getElementById('meta-theme-light'), md = document.getElementById('meta-theme-dark');
-      if (ml && md) {
-        const light = '#F2F2F7', dark = '#0E0F12';
-        ml.setAttribute('content', t === 'dark' ? dark : light);
-        md.setAttribute('content', t === 'light' ? light : dark);
-      }
+      const isDark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      const mt = document.getElementById('meta-theme');
+      if (mt) mt.setAttribute('content', isDark ? '#0E0F12' : '#F2F2F7');
+      const mcs = document.getElementById('meta-color-scheme');
+      if (mcs) mcs.setAttribute('content', t === 'auto' ? 'light dark' : t);
       document.querySelectorAll('#theme-picker [data-theme-opt]').forEach(btn => {
         const on = btn.getAttribute('data-theme-opt') === t;
         btn.className = on ? 'bg-m3-primary' : '';
@@ -11554,6 +11564,8 @@
       setTimeout(() => document.documentElement.classList.remove('x-theme-anim'), 450);
     }
     window.addEventListener('DOMContentLoaded', applyThemePref);
+    // in "Auto" la barra di stato segue il telefono anche se cambia mentre l'app è aperta
+    if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: dark)'); const fn = () => { if (getThemePref() === 'auto') applyThemePref(); }; mq.addEventListener ? mq.addEventListener('change', fn) : mq.addListener(fn); }
 
     // ==================== ULTIMA QUANTITÀ USATA ====================
     // Per ogni prodotto (codice a barre o nome) ricorda i grammi dell'ultima volta che l'hai aggiunto,
