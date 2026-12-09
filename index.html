@@ -1338,7 +1338,6 @@
     @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #0E0F12 !important; } }
 
     /* ===================== Scheda porzione (alimento scelto) ===================== */
-    /* sfondo neutro e testo scuro: il verde resta solo come accento */
     #selected-food-inspector.x-insp { margin-bottom: 10px; padding: 14px; border-radius: 24px; background: var(--x-card); border: 1px solid var(--x-sep); box-shadow: 0 6px 20px -8px rgba(0,0,0,.22); color: var(--x-label, #1B1C1F); }
     .x-insp-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--x-fill); color: var(--x-label, #1B1C1F); }
     .x-insp-badge.src { background: var(--a-cont); color: var(--a-on-cont); text-transform: uppercase; letter-spacing: .02em; }
@@ -1374,18 +1373,32 @@
     .x-insp-add { margin-top: 12px; width: 100%; height: 48px; border-radius: 99px; background: var(--a); color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .x-insp-add:disabled { background: #C4C6CF; color: #fff; }
     .x-insp-err { font-size: 12px; color: #BA1A1A; margin: 5px 0 0 2px; font-weight: 600; }
-    /* campo grammi nelle righe del diario: si vede che è modificabile */
     .x-gram { border: 1.5px solid #B9BBC3 !important; background: var(--x-card) !important; }
     .x-gram:focus-within { border-color: var(--a) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 20%, transparent); }
     .x-gram input { color: var(--x-label, #1B1C1F); }
-
-    /* riga appena aggiunta: un lampo leggero che sparisce, il testo resta sempre leggibile */
     @keyframes xNewFlash { 0% { background: color-mix(in srgb, var(--a) 12%, transparent); } 100% { background: transparent; } }
     .x-item.x-new { animation: xFadeUp .4s var(--ease-out) backwards, xNewFlash 1.4s ease-out forwards !important; background: transparent !important; }
 
     /* ===================== Modelli (giornate e pasti salvati) ===================== */
-    .x-tpl-wrap { position: fixed; inset: 0; z-index: 9990; background: rgba(0,0,0,.32); display: flex; align-items: flex-end; justify-content: center; animation: uiFade .18s ease; }
-    .x-tpl { width: min(100%, 480px); max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--x-card); border-radius: 28px 28px 0 0; padding: 8px 16px calc(18px + env(safe-area-inset-bottom)); animation: uiSheetIn .28s cubic-bezier(0.2, 0.9, 0.25, 1); transform: none; }
+    /* il pannello entra solo dal basso (prima usava l'animazione dei pannelli centrati con translateX(-50%) e "saltava" di lato) */
+    @keyframes xTplIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes xTplOut { from { transform: translateY(0); } to { transform: translateY(100%); } }
+    @keyframes xTplFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes xTplFadeOut { from { opacity: 1; } to { opacity: 0; } }
+    .x-tpl-wrap { position: fixed; inset: 0; z-index: 9990; background: rgba(0,0,0,.32); display: flex; align-items: flex-end; justify-content: center; animation: xTplFadeIn .2s ease both; -webkit-tap-highlight-color: transparent; }
+    .x-tpl { width: min(100%, 480px); max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--x-card); border-radius: 28px 28px 0 0; padding: 8px 16px calc(18px + env(safe-area-inset-bottom)); animation: xTplIn .3s cubic-bezier(0.2, 0.9, 0.25, 1) both; will-change: transform; box-shadow: 0 -8px 30px rgba(0,0,0,.14); }
+    .x-tpl-wrap.closing { animation: xTplFadeOut .2s ease both; pointer-events: none; }
+    .x-tpl-wrap.closing .x-tpl { animation: xTplOut .2s cubic-bezier(0.4, 0, 1, 1) both; }
+    body.x-tpl-lock { overflow: hidden; }
+    @media (prefers-reduced-motion: reduce) { .x-tpl-wrap, .x-tpl, .x-tpl-wrap.closing, .x-tpl-wrap.closing .x-tpl { animation: none !important; } }
+    /* testi: colori del tema, così in modalità scura restano leggibili */
+    .x-tpl h3, .x-tpl-row .t, .x-tpl-save button, .x-tpl-close { color: var(--x-label, #1B1C1F) !important; }
+    .x-tpl-ico { color: var(--x-label-2) !important; }
+    .x-tpl-ico.danger { color: #BA1A1A !important; }
+    @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .x-tpl-ico.danger { color: #FFB4AB !important; } }
+    html[data-theme="dark"] .x-tpl-ico.danger { color: #FFB4AB !important; }
+    .x-tpl-save button { border-color: var(--x-sep) !important; }
+    .x-tpl::before { background: var(--x-label-3, #C9CBD1) !important; opacity: .6; }
     .x-tpl::before { content: ""; display: block; width: 32px; height: 4px; border-radius: 9px; background: #C9CBD1; margin: 6px auto 10px; }
     .x-tpl h3 { font-family: var(--x-display); font-size: 18px; font-weight: 600; color: #1B1C1F; }
     .x-tpl h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--x-label-2); margin: 16px 4px 6px; }
@@ -1402,10 +1415,8 @@
     .x-tpl-empty { font-size: 13px; color: var(--x-label-2); padding: 10px 4px; }
     .x-tpl-close { margin-top: 16px; width: 100%; height: 46px; border-radius: 99px; background: var(--x-fill); font-weight: 600; color: #1B1C1F; }
     /* ===================== Tipografia v4: un solo carattere, scala più compatta ===================== */
-    /* prima convivevano Inter (testi), Google Sans Flex e Outfit (titoli): ora tutto usa Inter */
     :root { --x-display: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, system-ui, sans-serif; }
     body { letter-spacing: -0.006em; font-size: 14px; line-height: 1.4; }
-    /* scala unica: le classi piccole non superano più quelle "grandi" */
     html .text-\[8\.5px\], html .text-\[9px\], html .text-\[9\.5px\] { font-size: 11px; line-height: 1.3; }
     html .text-\[10px\], html .text-\[10\.5px\] { font-size: 11.5px; line-height: 1.35; }
     html .text-\[11px\], html .text-\[11\.5px\] { font-size: 12.5px; line-height: 1.4; }
@@ -1418,10 +1429,8 @@
     html .text-xl { font-size: 19px; }
     html .text-2xl { font-size: 22px; }
     html .text-3xl { font-size: 26px; }
-    /* le icone mantengono la loro misura */
     html .material-symbols-rounded.text-xs { font-size: 16px; } html .material-symbols-rounded.text-sm { font-size: 18px; }
     html .material-symbols-rounded.text-base { font-size: 20px; } html .material-symbols-rounded.text-lg { font-size: 22px; }
-    /* titoli */
     .ui-page-title { font-size: 28px !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }
     .x-section-title { font-size: 19px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; }
     html h3.text-sm, html h2.text-sm, details.m3-card > summary h3, #wp-measures h2, #wp-measures h3 { font-size: 15.5px !important; font-weight: 650 !important; letter-spacing: -0.01em !important; }
@@ -1429,7 +1438,6 @@
     .x-modal-title { font-size: 18px !important; font-weight: 650 !important; letter-spacing: -0.015em !important; }
     .x-actions-title { font-size: 15px !important; }
     .x-actions-btn { font-size: 15px !important; min-height: 52px; }
-    /* numeri grandi: restano protagonisti ma senza esagerare */
     .x-big { font-size: 48px !important; font-weight: 700 !important; letter-spacing: -0.035em !important; }
     .x-hero-num, #diary-hero-card .x-hero-num { font-size: 40px !important; font-weight: 700 !important; letter-spacing: -0.03em !important; }
     .x-kv-v { font-size: 19px !important; font-weight: 650 !important; }
@@ -1439,7 +1447,6 @@
     @media (max-width: 380px) { .x-mcard-v { font-size: 18px !important; } }
     .ui-readonly-num input { font-size: 24px !important; }
     #view-profile .grid.grid-cols-3 > label input { font-size: 17px !important; }
-    /* righe ed elenchi */
     .x-meal-name { font-size: 16px !important; font-weight: 650 !important; letter-spacing: -0.015em !important; }
     .x-meal-sub, .ui-row-sub, .x-kv-k { font-size: 12.5px !important; }
     .x-item-name { font-size: 14.5px !important; font-weight: 500 !important; }
@@ -1451,23 +1458,13 @@
     .x-chip-btn .material-symbols-rounded { font-size: 18px !important; }
     .x-fab { font-size: 14.5px !important; }
     .ui-group-label { font-size: 13.5px !important; }
-    .x-insp-name { font-size: 15px; } .x-insp-field input { font-size: 20px; } .x-insp-m b { font-size: 14px; }
     .x-tpl h3 { font-size: 18px !important; font-weight: 650; }
 
-    /* ===================== Riquadro "Modelli" in fondo al diario ===================== */
-    .x-daytpl { background: var(--x-card); border-radius: var(--x-radius); padding: 14px 14px 12px; }
-    .x-daytpl-head { display: flex; align-items: center; gap: 12px; }
-    .x-daytpl-ic { width: 40px; height: 40px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--a-cont); color: var(--a-on-cont); flex-shrink: 0; }
-    .x-daytpl-ic .material-symbols-rounded { font-size: 22px; font-variation-settings: 'FILL' 1; }
-    .x-daytpl-t { font-size: 15.5px; font-weight: 650; color: var(--x-label, #1B1C1F); letter-spacing: -0.01em; }
-    .x-daytpl-s { font-size: 12.5px; color: var(--x-label-2); margin-top: 1px; }
-    .x-daytpl-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .x-daytpl-btns button { height: 44px; border-radius: 99px; font-size: 13.5px; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; min-width: 0; white-space: nowrap; }
-    .x-daytpl-btns button .material-symbols-rounded { font-size: 19px; }
-    .x-daytpl-btns .pri { background: var(--a); color: #fff; }
-    .x-daytpl-btns .pri:disabled { background: #D7D9DE; color: #fff; }
-    .x-daytpl-btns .sec { background: var(--x-card); color: var(--a-on-cont); border: 1.5px solid color-mix(in srgb, var(--a) 45%, transparent); }
-    @media (max-width: 350px) { .x-daytpl-btns { grid-template-columns: 1fr; } }
+    /* pulsanti a sola icona nella riga "Pasti" (Svuota, Comprimi) */
+    .x-chip-btn.x-chip-icon { width: 34px; padding: 0 !important; justify-content: center; gap: 0; }
+    .x-section-head { gap: 8px; }
+    .x-section-head > div { flex-shrink: 0; }
+
     /* nel pannello Modelli: "Salva la giornata" ben in evidenza */
     .x-tpl-hero { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: 20px; background: var(--a); color: #fff; text-align: left; margin-top: 6px; }
     .x-tpl-hero .material-symbols-rounded { font-size: 24px; flex-shrink: 0; }
@@ -5079,8 +5076,9 @@
         <div class="x-section-head">
           <h2 class="x-section-title">Pasti</h2>
           <div class="flex items-center gap-2 pb-0.5">
-            ${dayHasItems ? `<button type="button" onclick="confirmClearDay()" class="x-chip-btn x-chip-danger"><span class="material-symbols-rounded">delete_sweep</span>Svuota</button>` : ''}
-            ${dayHasItems ? '' : '<!-- nessun alimento: niente da comprimere -->'}<button type="button" onclick="toggleAllMeals()" class="x-chip-btn ${dayHasItems ? '' : 'hidden'}" aria-pressed="${allCollapsed}"><span class="material-symbols-rounded">${allCollapsed ? 'unfold_more' : 'unfold_less'}</span>${allCollapsed ? 'Espandi' : 'Comprimi'}</button>
+            <button type="button" onclick="openTemplatesSheet()" class="x-chip-btn" aria-label="Giornata tipo: salva o usa un modello"><span class="material-symbols-rounded">bookmarks</span>Giornata tipo</button>
+            ${dayHasItems ? `<button type="button" onclick="confirmClearDay()" class="x-chip-btn x-chip-icon x-chip-danger" aria-label="Svuota la giornata" title="Svuota la giornata"><span class="material-symbols-rounded">delete_sweep</span></button>` : ''}
+            ${dayHasItems ? '' : '<!-- nessun alimento: niente da comprimere -->'}<button type="button" onclick="toggleAllMeals()" class="x-chip-btn x-chip-icon ${dayHasItems ? '' : 'hidden'}" aria-pressed="${allCollapsed}" aria-label="${allCollapsed ? 'Espandi tutti i pasti' : 'Comprimi tutti i pasti'}" title="${allCollapsed ? 'Espandi tutti i pasti' : 'Comprimi tutti i pasti'}"><span class="material-symbols-rounded">${allCollapsed ? 'unfold_more' : 'unfold_less'}</span></button>
           </div>
         </div>`;
       container.innerHTML = toolbar + MEALS.map(m => {
@@ -5141,26 +5139,7 @@
             ${!items.length ? repeatYesterdayHtml(m) + mealTemplateHintHtml(m) : ''}
             ${items.length ? `<div class="x-collapse ${isCol ? '' : 'open'}"><div class="x-collapse-in">${itemsHtml}</div></div>` : ''}
           </article>`;
-      }).join('') + dayTemplateCardHtml(dayHasItems, totals);
-    }
-
-    // riquadro in fondo al diario: salva tutta la giornata come modello o ne applica uno
-    function dayTemplateCardHtml(dayHasItems, totals) {
-      const nDay = (Array.isArray(state.templates) ? state.templates : []).filter(t => t.kind === 'day').length;
-      const nAll = (Array.isArray(state.templates) ? state.templates : []).length;
-      const sub = dayHasItems
-        ? `Salva tutti i pasti di ${fmtDateShortIt(selectedDate)} (${fmtGroupIt(Math.round(totals.kcal || 0))} kcal) e riusali in un altro giorno`
-        : (nDay ? `Hai ${nDay} ${nDay === 1 ? 'giornata salvata' : 'giornate salvate'}: applicane una a questo giorno` : 'Aggiungi i pasti e salva la giornata per riusarla');
-      return `<section class="x-daytpl" aria-label="Modelli della giornata">
-          <div class="x-daytpl-head">
-            <span class="x-daytpl-ic"><span class="material-symbols-rounded">bookmarks</span></span>
-            <div class="min-w-0"><p class="x-daytpl-t">Giornata tipo</p><p class="x-daytpl-s">${sub}</p></div>
-          </div>
-          <div class="x-daytpl-btns">
-            <button type="button" class="pri" onclick="saveDayTemplate()" ${dayHasItems ? '' : 'disabled'}><span class="material-symbols-rounded">bookmark_add</span>Salva giornata</button>
-            <button type="button" class="sec" onclick="openTemplatesSheet()"><span class="material-symbols-rounded">library_add</span>${nAll ? `Modelli (${nAll})` : 'Modelli'}</button>
-          </div>
-        </section>`;
+      }).join('');
     }
 
     // ==================== MODELLI: giornate e pasti salvati ====================
@@ -5188,7 +5167,7 @@
       saveAppState();
       renderAll();
       showToast(`Modello "${name.trim() || def}" salvato`);
-      if (document.getElementById('x-tpl-wrap')) openTemplatesSheet();
+      if (document.getElementById('x-tpl-wrap')) openTemplatesSheet(templatesSheetMeal);
     }
 
     function saveDayTemplate() {
@@ -5205,7 +5184,7 @@
       saveAppState();
       renderAll();
       showToast(`Modello "${name.trim() || def}" salvato`);
-      if (document.getElementById('x-tpl-wrap')) openTemplatesSheet();
+      if (document.getElementById('x-tpl-wrap')) openTemplatesSheet(templatesSheetMeal);
     }
 
     function tplPushItems(dayLog, mealKey, items) {
@@ -5232,12 +5211,11 @@
       tplPushItems(ensureDayLog(selectedDate), m.key, t.items || []);
       tplAfterApply(`${t.name}: ${(t.items || []).length} alimenti aggiunti a ${m.label.toLowerCase()}`);
     }
-    // sceglie in quale pasto mettere il modello (proposto per primo quello d'origine)
     function pickMealForTemplate(id, preMeal) {
       const t = tplList().find(x => x.id === id);
       if (!t) return;
       if (preMeal) { applyMealTemplate(id, preMeal); return; }
-      closeTemplatesSheet();
+      closeTemplatesSheet(true);
       const order = [...MEALS].sort((a, b) => (a.key === t.meal ? -1 : b.key === t.meal ? 1 : 0));
       openActionSheet(`Aggiungi "${t.name}" a…`, order.map(m => ({ icon: m.icon, label: m.label + (m.key === t.meal ? ' (originale)' : ''), run: () => applyMealTemplate(id, m.key) })));
     }
@@ -5254,7 +5232,7 @@
       const log = state.days[selectedDate] || {};
       const hasItems = MEALS.some(m => (log[m.key] || []).length > 0);
       if (!hasItems) { run(false); return; }
-      closeTemplatesSheet();
+      closeTemplatesSheet(true);
       openActionSheet('Questa giornata ha già degli alimenti', [
         { icon: 'playlist_add', label: 'Aggiungi a quelli presenti', run: () => run(false) },
         { icon: 'swap_horiz', label: 'Sostituisci la giornata', danger: true, run: () => run(true) }
@@ -5279,9 +5257,8 @@
       openTemplatesSheet(templatesSheetMeal);
     }
 
-    // se il pasto è vuoto e ci sono modelli di pasto, li propone
+    // solo se esiste un modello nato da questo pasto, per non riempire di riquadri i pasti vuoti
     function mealTemplateHintHtml(m) {
-      // solo se esiste un modello nato da questo pasto, per non riempire di riquadri i pasti vuoti
       const n = tplList().filter(t => t.kind === 'meal' && t.meal === m.key).length;
       if (!n) return '';
       return `<button type="button" onclick="openTemplatesSheet('${m.key}')" class="x-repeat" style="--mh:${m.hex}">
@@ -5291,9 +5268,10 @@
         </button>`;
     }
 
-    let templatesSheetMeal = null;   // se aperto da un pasto: i modelli di pasto vanno lì direttamente
+    let templatesSheetMeal = null;
     function openTemplatesSheet(forMeal) {
-      closeTemplatesSheet();
+      const open = document.getElementById('x-tpl-wrap');
+      if (open && (forMeal || null) !== templatesSheetMeal) closeTemplatesSheet(true);
       templatesSheetMeal = forMeal || null;
       const list = tplList();
       const log = state.days[selectedDate] || {};
@@ -5322,15 +5300,25 @@
           ${filled.length ? `<h4>Oppure salva un solo pasto</h4><div class="x-tpl-save">
             ${filled.map(m => `<button type="button" data-save-meal="${m.key}"><span class="material-symbols-rounded">bookmark_add</span>${m.label}</button>`).join('')}
           </div>` : ''}`;
-      const wrap = document.createElement('div');
-      wrap.id = 'x-tpl-wrap';
-      wrap.className = 'x-tpl-wrap';
-      wrap.onclick = (e) => { if (e.target === wrap) closeTemplatesSheet(); };
-      wrap.innerHTML = `<div class="x-tpl" role="dialog" aria-label="Modelli">
-          <h3>${target ? `Aggiungi a ${target.label.toLowerCase()}` : 'Modelli'}</h3>
+      // se il pannello è già aperto cambia solo il contenuto: niente nuova animazione né lampeggio dello sfondo
+      let wrap = document.getElementById('x-tpl-wrap');
+      const reuse = !!(wrap && !wrap.classList.contains('closing'));
+      if (wrap && !reuse) { wrap.remove(); wrap = null; }
+      const html = `<h3>${target ? `Aggiungi a ${target.label.toLowerCase()}` : 'Giornata tipo e modelli'}</h3>
           ${saveSection}${daySection}${mealSection}
-          <button type="button" class="x-tpl-close" data-close="1">Chiudi</button>
-        </div>`;
+          <button type="button" class="x-tpl-close" data-close="1">Chiudi</button>`;
+      if (reuse) {
+        const panel = wrap.querySelector('.x-tpl');
+        const y = panel.scrollTop;
+        panel.innerHTML = html;
+        panel.scrollTop = y;
+      } else {
+        wrap = document.createElement('div');
+        wrap.id = 'x-tpl-wrap';
+        wrap.className = 'x-tpl-wrap';
+        wrap.onclick = (e) => { if (e.target === wrap) closeTemplatesSheet(); };
+        wrap.innerHTML = `<div class="x-tpl" role="dialog" aria-modal="true" aria-label="Modelli">${html}</div>`;
+      }
       wrap.querySelector('[data-close]').onclick = closeTemplatesSheet;
       wrap.querySelectorAll('[data-save-day]').forEach(b => b.onclick = saveDayTemplate);
       wrap.querySelectorAll('[data-save-meal]').forEach(b => b.onclick = () => saveMealTemplate(b.dataset.saveMeal));
@@ -5338,9 +5326,17 @@
       wrap.querySelectorAll('[data-meal]').forEach(b => b.onclick = () => pickMealForTemplate(b.dataset.meal, templatesSheetMeal));
       wrap.querySelectorAll('[data-ren]').forEach(b => b.onclick = () => renameTemplate(b.dataset.ren));
       wrap.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteTemplate(b.dataset.del));
-      document.body.appendChild(wrap);
+      if (!reuse) { document.body.appendChild(wrap); document.body.classList.add('x-tpl-lock'); }
     }
-    function closeTemplatesSheet() { const w = document.getElementById('x-tpl-wrap'); if (w) w.remove(); }
+    // chiusura: il pannello scende e lo sfondo sfuma; con instant=true sparisce subito (es. si apre un altro menu)
+    function closeTemplatesSheet(instant) {
+      const w = document.getElementById('x-tpl-wrap');
+      document.body.classList.remove('x-tpl-lock');
+      if (!w) return;
+      if (instant === true || w.classList.contains('closing') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { w.remove(); return; }
+      w.classList.add('closing');
+      setTimeout(() => w.remove(), 210);
+    }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTemplatesSheet(); });
 
     // ---------- "Come ieri": copia il pasto del giorno prima ----------
@@ -5545,7 +5541,9 @@
       const btn = document.querySelector('#meals-list-container .x-chip-btn[aria-pressed]');
       if (!btn) return;
       btn.setAttribute('aria-pressed', String(all));
-      btn.innerHTML = `<span class="material-symbols-rounded">${all ? 'unfold_more' : 'unfold_less'}</span>${all ? 'Espandi' : 'Comprimi'}`;
+      btn.innerHTML = `<span class="material-symbols-rounded">${all ? 'unfold_more' : 'unfold_less'}</span>`;
+      const lbl = all ? 'Espandi tutti i pasti' : 'Comprimi tutti i pasti';
+      btn.setAttribute('aria-label', lbl); btn.title = lbl;
     }
     function toggleMealCollapse(mealKey) {
       const c = getCollapsedMeals();
@@ -14270,8 +14268,7 @@
         (primary.steps || []).forEach(s => { if (s && s.date && Number(s.steps) > 0) stMap.set(s.date, { ...s }); });
         out.steps = [...stMap.values()].sort((a, b) => a.date.localeCompare(b.date));
 
-        // 5-ter. Modelli: valgono quelli dello stato più recente (così le eliminazioni restano);
-        // se lo stato più recente non li ha mai avuti, si tengono quelli dell'altro
+        // 5-ter. Modelli: valgono quelli dello stato più recente (così le eliminazioni restano)
         out.templates = Array.isArray(primary.templates) ? primary.templates : (Array.isArray(secondary.templates) ? secondary.templates : []);
 
         // 6. Catalogo personale
